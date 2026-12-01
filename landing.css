@@ -759,3 +759,33 @@ body[data-opening="text"] .layout-controls button,body[data-opening="text"] .soc
 .about-notes{position:absolute;right:26%;top:50%;transform:translateY(-50%);color:var(--ink);font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;letter-spacing:-.04em;text-align:right}
 @media(max-width:767px){.about-notes{right:24px;top:calc(50% + 110px)}}
 @media(pointer:fine){.about-notes{cursor:none}}
+
+.music-credit{position:absolute;bottom:60px;left:24px;right:24px;text-align:center;font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;color:var(--ink)}
+.music-credit a{color:inherit}
+
+.personal-photo-note{position:absolute;right:calc(66.1844485% + 8px);bottom:1.6274864%;z-index:3;margin:0;width:max-content;max-width:calc(50vw - var(--a4w) * .161844485 - 24px);text-align:right;color:var(--ink);font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em;pointer-events:none}
+.personal-photo-meta{font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em}
+.personal-photo-note.is-reeling{color:transparent}
+.personal-content:not([data-deck="0"]) .personal-photo-note{visibility:hidden}
+.personal-photo-note{transition:opacity .6s cubic-bezier(.22,.61,.36,1)}
+.about-track.is-scrolling .personal-photo-note{opacity:.4;transition-duration:.25s}
+
+.personal-content[data-deck="1"] .personal-photo-meta,.personal-content[data-deck="1"] .personal-photo-note{visibility:visible}
+.personal-content[data-deck="1"] .personal-photo-note{right:calc(98.3725136% + 8px)}
+.personal-content[data-deck="1"] .personal-photo-meta{left:calc(98.5533454% + 8px)}
+
+/* A small, relaxed sway around the music note's feet. */
+.corner-music > svg{transform-origin:50% 85%;translate:var(--music-sway-x,0px) var(--music-sway-y,0px);rotate:var(--music-sway-angle,0deg);transition:translate .28s ease-out,rotate .28s ease-out}
+.corner-music.is-playing > svg{transition:none}
+@media(prefers-reduced-motion:reduce){.corner-music > svg{translate:none;rotate:none;transition:none}}
+
+/* Life and Film horizontal strips show photographs without captions. */
+.personal-content:has(.personal-window[data-layout="horizontal"]) .personal-photo-note,
+.personal-content:has(.personal-window[data-layout="horizontal"]) .personal-photo-meta{display:none}
+/* Reuse the live footer controls above project details, without layout controls. */
+.detail-corners .corner-music,.detail-corners .linkedin-corner{z-index:46}
+body:has(.project-detail.is-open) .layout-controls{display:none}
+
+.detail-corners .corner-music,.detail-corners .linkedin-corner{transition:opacity .25s ease,visibility .25s ease}
+.detail-corners:not(.is-at-bottom) .corner-music,
+.detail-corners:not(.is-at-bottom) .linkedin-corner{opacity:0;visibility:hidden;pointer-events:none}

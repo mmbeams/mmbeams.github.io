@@ -1,0 +1,975 @@
+[
+  {
+    "source": "images/film-placeholder.jpg",
+    "output": "images/web/film-placeholder-c2c0ff3641.webp",
+    "before": 164260,
+    "after": 151498,
+    "referenced": false
+  },
+  {
+    "source": "images/flower1.png",
+    "output": "images/web/flower1-c59d02c2ad.webp",
+    "before": 2499,
+    "after": 1266,
+    "referenced": false
+  },
+  {
+    "source": "images/flower2.png",
+    "output": "images/web/flower2-8f000042b7.webp",
+    "before": 31224,
+    "after": 12066,
+    "referenced": false
+  },
+  {
+    "source": "images/flower3.png",
+    "output": "images/web/flower3-0a079cde37.webp",
+    "before": 2624,
+    "after": 1160,
+    "referenced": false
+  },
+  {
+    "source": "images/google-hover.png",
+    "output": "images/web/google-hover-61e291465f.webp",
+    "before": 2519895,
+    "after": 112392,
+    "referenced": true
+  },
+  {
+    "source": "images/google-unhover.png",
+    "output": "images/web/google-unhover-3a4d19fe42.webp",
+    "before": 968122,
+    "after": 92696,
+    "referenced": true
+  },
+  {
+    "source": "images/google1.png",
+    "output": "images/web/google1-3706340396.webp",
+    "before": 364782,
+    "after": 74768,
+    "referenced": false
+  },
+  {
+    "source": "images/google2.png",
+    "output": "images/web/google2-d97a94c992.webp",
+    "before": 213924,
+    "after": 22850,
+    "referenced": false
+  },
+  {
+    "source": "images/google3.png",
+    "output": "images/web/google3-de5cd1939e.webp",
+    "before": 720816,
+    "after": 66842,
+    "referenced": false
+  },
+  {
+    "source": "images/huawei-hover.png",
+    "output": "images/web/huawei-hover-bae1c90a83.webp",
+    "before": 570388,
+    "after": 58500,
+    "referenced": true
+  },
+  {
+    "source": "images/huawei-unhover.png",
+    "output": "images/web/huawei-unhover-1dc6b8361d.webp",
+    "before": 309167,
+    "after": 55746,
+    "referenced": true
+  },
+  {
+    "source": "images/ima1.png",
+    "output": "images/web/ima1-640635d840.webp",
+    "before": 170919,
+    "after": 7884,
+    "referenced": false
+  },
+  {
+    "source": "images/ima2.png",
+    "output": "images/web/ima2-b916a12fc5.webp",
+    "before": 43052,
+    "after": 11082,
+    "referenced": false
+  },
+  {
+    "source": "images/ima3.png",
+    "output": "images/web/ima3-df48e5b13d.webp",
+    "before": 143732,
+    "after": 7598,
+    "referenced": false
+  },
+  {
+    "source": "images/letters1.jpeg",
+    "output": "images/web/letters1-8d3c7d511c.webp",
+    "before": 1369448,
+    "after": 52362,
+    "referenced": true
+  },
+  {
+    "source": "images/letters2.jpeg",
+    "output": "images/web/letters2-89c63a2266.webp",
+    "before": 995996,
+    "after": 41594,
+    "referenced": true
+  },
+  {
+    "source": "images/letters3.jpeg",
+    "output": "images/web/letters3-b51495a9da.webp",
+    "before": 1393543,
+    "after": 49418,
+    "referenced": true
+  },
+  {
+    "source": "images/linkedin.png",
+    "output": "images/web/linkedin-0212d53f33.webp",
+    "before": 402,
+    "after": 366,
+    "referenced": false
+  },
+  {
+    "source": "images/mmdesign-hover.png",
+    "output": "images/web/mmdesign-hover-2b959984f3.webp",
+    "before": 932655,
+    "after": 36202,
+    "referenced": true
+  },
+  {
+    "source": "images/mmdesign-unhover.png",
+    "output": "images/web/mmdesign-unhover-ec3ed68682.webp",
+    "before": 459804,
+    "after": 23818,
+    "referenced": true
+  },
+  {
+    "source": "images/mmstudio-hover-4d93b5cd4387.png",
+    "output": "images/web/mmstudio-hover-4d93b5cd4387-4d93b5cd43.webp",
+    "before": 1425391,
+    "after": 83692,
+    "referenced": true
+  },
+  {
+    "source": "images/mmstudio-hover.png",
+    "output": "images/web/mmstudio-hover-97330c79de.webp",
+    "before": 1563695,
+    "after": 93130,
+    "referenced": false
+  },
+  {
+    "source": "images/mmstudio-unhover-cfe0ae881080.png",
+    "output": "images/web/mmstudio-unhover-cfe0ae881080-cfe0ae8810.webp",
+    "before": 997655,
+    "after": 78948,
+    "referenced": true
+  },
+  {
+    "source": "images/mmstudio-unhover.png",
+    "output": "images/web/mmstudio-unhover-a047159cd3.webp",
+    "before": 1082259,
+    "after": 83862,
+    "referenced": false
+  },
+  {
+    "source": "images/mmstudio1.png",
+    "output": "images/web/mmstudio1-7ac059d22b.webp",
+    "before": 44010,
+    "after": 10594,
+    "referenced": false
+  },
+  {
+    "source": "images/mmstudio2.png",
+    "output": "images/web/mmstudio2-77a48e20a7.webp",
+    "before": 266023,
+    "after": 24702,
+    "referenced": false
+  },
+  {
+    "source": "images/mmstudio3.png",
+    "output": "images/web/mmstudio3-3ff430d87f.webp",
+    "before": 37079,
+    "after": 14730,
+    "referenced": false
+  },
+  {
+    "source": "images/more-hover.png",
+    "output": "images/web/more-hover-210d9ea69a.webp",
+    "before": 1610602,
+    "after": 12186,
+    "referenced": true
+  },
+  {
+    "source": "images/more-unhover.png",
+    "output": "images/web/more-unhover-acbf0908f6.webp",
+    "before": 714943,
+    "after": 9154,
+    "referenced": true
+  },
+  {
+    "source": "images/name.png",
+    "output": "images/web/name-b9523ccf1d.webp",
+    "before": 3542,
+    "after": 1458,
+    "referenced": false
+  },
+  {
+    "source": "images/newz1.png",
+    "output": "images/web/newz1-08c962bd4a.webp",
+    "before": 128046,
+    "after": 14736,
+    "referenced": false
+  },
+  {
+    "source": "images/newz2.png",
+    "output": "images/web/newz2-786873174b.webp",
+    "before": 177616,
+    "after": 9430,
+    "referenced": false
+  },
+  {
+    "source": "images/newz3.png",
+    "output": "images/web/newz3-15983427b8.webp",
+    "before": 109564,
+    "after": 21170,
+    "referenced": false
+  },
+  {
+    "source": "images/nomi-hover.png",
+    "output": "images/web/nomi-hover-8d58d05e10.webp",
+    "before": 243283,
+    "after": 13642,
+    "referenced": true
+  },
+  {
+    "source": "images/nomi-unhover.png",
+    "output": "images/web/nomi-unhover-9748c95a97.webp",
+    "before": 196333,
+    "after": 12702,
+    "referenced": true
+  },
+  {
+    "source": "images/nomi1.png",
+    "output": "images/web/nomi1-4ba40f0ef8.webp",
+    "before": 186052,
+    "after": 13914,
+    "referenced": false
+  },
+  {
+    "source": "images/nomi2.png",
+    "output": "images/web/nomi2-d7a70c94fb.webp",
+    "before": 536811,
+    "after": 36722,
+    "referenced": false
+  },
+  {
+    "source": "images/nomi3.png",
+    "output": "images/web/nomi3-63f174cb77.webp",
+    "before": 174227,
+    "after": 18734,
+    "referenced": false
+  },
+  {
+    "source": "images/nyulogo.png",
+    "output": "images/web/nyulogo-d2da34c831.webp",
+    "before": 303867,
+    "after": 40360,
+    "referenced": false
+  },
+  {
+    "source": "images/oovo1.png",
+    "output": "images/web/oovo1-d8248113ca.webp",
+    "before": 1090324,
+    "after": 35758,
+    "referenced": false
+  },
+  {
+    "source": "images/oovo2.png",
+    "output": "images/web/oovo2-2a3f0e2012.webp",
+    "before": 170022,
+    "after": 14104,
+    "referenced": false
+  },
+  {
+    "source": "images/oovo3.png",
+    "output": "images/web/oovo3-59408f0369.webp",
+    "before": 708343,
+    "after": 28786,
+    "referenced": false
+  },
+  {
+    "source": "images/personal/1.png",
+    "output": "images/web/1-dd6e3f2a93.webp",
+    "before": 1076005,
+    "after": 81566,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/2.jpg",
+    "output": "images/web/2-efc2f15829.webp",
+    "before": 153504,
+    "after": 75346,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/3.jpg",
+    "output": "images/web/3-bfde23db67.webp",
+    "before": 138011,
+    "after": 83526,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/4.jpg",
+    "output": "images/web/4-8346d46492.webp",
+    "before": 134013,
+    "after": 72534,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/5.jpg",
+    "output": "images/web/5-9293756451.webp",
+    "before": 121869,
+    "after": 68756,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/6.jpg",
+    "output": "images/web/6-34cc87583b.webp",
+    "before": 188655,
+    "after": 132644,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/about.png",
+    "output": "images/web/about-16080d62bc.webp",
+    "before": 1125412,
+    "after": 80028,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame.png",
+    "output": "images/web/frame-a3605ce32b.webp",
+    "before": 7372,
+    "after": 2654,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/1.jpg",
+    "output": "images/web/1-e2fd739441.webp",
+    "before": 90365,
+    "after": 20434,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/10.JPG",
+    "output": "images/web/10-60b93667c1.webp",
+    "before": 47373,
+    "after": 20516,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/11.jpg",
+    "output": "images/web/11-bd8f9de62b.webp",
+    "before": 127537,
+    "after": 50428,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/12.jpg",
+    "output": "images/web/12-cb1819ac56.webp",
+    "before": 40329,
+    "after": 10060,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/13.jpg",
+    "output": "images/web/13-1718b4c1ba.webp",
+    "before": 72526,
+    "after": 20926,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/2.jpg",
+    "output": "images/web/2-2e9decbd9b.webp",
+    "before": 121504,
+    "after": 33380,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/3.jpg",
+    "output": "images/web/3-2afffd34f0.webp",
+    "before": 208864,
+    "after": 55648,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/4.jpg",
+    "output": "images/web/4-048d323889.webp",
+    "before": 306377,
+    "after": 109496,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/5.jpg",
+    "output": "images/web/5-d6e31b9e7e.webp",
+    "before": 303056,
+    "after": 127982,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/6.jpg",
+    "output": "images/web/6-d01cc1402d.webp",
+    "before": 313990,
+    "after": 95446,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/7.jpg",
+    "output": "images/web/7-d5fc748b9e.webp",
+    "before": 54213,
+    "after": 14500,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/8.JPG",
+    "output": "images/web/8-90a800d978.webp",
+    "before": 28368,
+    "after": 12472,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2/9.jpg",
+    "output": "images/web/9-3e1a9a94f2.webp",
+    "before": 356780,
+    "after": 134928,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame2.png",
+    "output": "images/web/frame2-c8dd82d22b.webp",
+    "before": 8696,
+    "after": 3492,
+    "referenced": true
+  },
+  {
+    "source": "images/personal/frame3.png",
+    "output": "images/web/frame3-e423addff3.webp",
+    "before": 6031,
+    "after": 2264,
+    "referenced": true
+  },
+  {
+    "source": "images/previews/minimax.png",
+    "output": "images/web/minimax-ae70fecf46.webp",
+    "before": 111481,
+    "after": 80122,
+    "referenced": false
+  },
+  {
+    "source": "images/previews/nyu.png",
+    "output": "images/web/nyu-7b627de112.webp",
+    "before": 75100,
+    "after": 44710,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/google/cover.png",
+    "output": "images/web/cover-1e0af82fdf.webp",
+    "before": 4350311,
+    "after": 152652,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/huawei/cover.png",
+    "output": "images/web/cover-6e54bf54b9.webp",
+    "before": 518978,
+    "after": 50424,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/huawei/huawei1-reimport.png",
+    "output": "images/web/huawei1-reimport-702fc07928.webp",
+    "before": 1538808,
+    "after": 166070,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/letters/cover.png",
+    "output": "images/web/cover-a4b20f7110.webp",
+    "before": 8522317,
+    "after": 114890,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/cover.png",
+    "output": "images/web/cover-f0fa8565bc.webp",
+    "before": 1676658,
+    "after": 46410,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/1.png",
+    "output": "images/web/1-528fe3bf68.webp",
+    "before": 6657347,
+    "after": 357208,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/10.png",
+    "output": "images/web/10-75112c6e13.webp",
+    "before": 721606,
+    "after": 89906,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/11.png",
+    "output": "images/web/11-9261dfce66.webp",
+    "before": 254031,
+    "after": 107670,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/12.png",
+    "output": "images/web/12-b086600fe0.webp",
+    "before": 354625,
+    "after": 90006,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/13.png",
+    "output": "images/web/13-dabf31264a.webp",
+    "before": 405971,
+    "after": 91926,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/2.png",
+    "output": "images/web/2-66b3b34708.webp",
+    "before": 6552601,
+    "after": 402662,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/3.png",
+    "output": "images/web/3-33b933c1d8.webp",
+    "before": 486041,
+    "after": 74700,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/4.png",
+    "output": "images/web/4-94427e4362.webp",
+    "before": 179734,
+    "after": 42184,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/5.png",
+    "output": "images/web/5-2c2ea025c3.webp",
+    "before": 139929,
+    "after": 38294,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/6.png",
+    "output": "images/web/6-571969e264.webp",
+    "before": 256431,
+    "after": 39792,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/7.png",
+    "output": "images/web/7-42c4f184fc.webp",
+    "before": 294327,
+    "after": 35550,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/8.png",
+    "output": "images/web/8-951ad87d41.webp",
+    "before": 99488,
+    "after": 27016,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery/9.png",
+    "output": "images/web/9-74c641f181.webp",
+    "before": 679808,
+    "after": 107654,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery1.png",
+    "output": "images/web/gallery1-528fe3bf68.webp",
+    "before": 6657347,
+    "after": 357208,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmdesign/gallery2.png",
+    "output": "images/web/gallery2-66b3b34708.webp",
+    "before": 6552601,
+    "after": 402662,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/cover-bf5584717e62.png",
+    "output": "images/web/cover-bf5584717e62-bf5584717e.webp",
+    "before": 1490669,
+    "after": 90406,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/cover.png",
+    "output": "images/web/cover-1eab559bda.webp",
+    "before": 1679306,
+    "after": 96562,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/1.png",
+    "output": "images/web/1-528fe3bf68.webp",
+    "before": 6657347,
+    "after": 357208,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/10.png",
+    "output": "images/web/10-bfce2eeea7.webp",
+    "before": 718331,
+    "after": 89436,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/11.png",
+    "output": "images/web/11-9261dfce66.webp",
+    "before": 254031,
+    "after": 107670,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/12.png",
+    "output": "images/web/12-b086600fe0.webp",
+    "before": 354625,
+    "after": 90006,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/13.png",
+    "output": "images/web/13-dabf31264a.webp",
+    "before": 405971,
+    "after": 91926,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/2.png",
+    "output": "images/web/2-66b3b34708.webp",
+    "before": 6552601,
+    "after": 402662,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/3.png",
+    "output": "images/web/3-33b933c1d8.webp",
+    "before": 486041,
+    "after": 74700,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/4.png",
+    "output": "images/web/4-94427e4362.webp",
+    "before": 179734,
+    "after": 42184,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/5.png",
+    "output": "images/web/5-2c2ea025c3.webp",
+    "before": 139929,
+    "after": 38294,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/6.png",
+    "output": "images/web/6-571969e264.webp",
+    "before": 256431,
+    "after": 39792,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/7.png",
+    "output": "images/web/7-42c4f184fc.webp",
+    "before": 294327,
+    "after": 35550,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/8.png",
+    "output": "images/web/8-951ad87d41.webp",
+    "before": 99488,
+    "after": 27016,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/mmstudio/gallery/9.png",
+    "output": "images/web/9-74c641f181.webp",
+    "before": 679808,
+    "after": 107654,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/nomi/cover.png",
+    "output": "images/web/cover-78593dbad2.webp",
+    "before": 272944,
+    "after": 16252,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/cover.png",
+    "output": "images/web/cover-3a9bedca96.webp",
+    "before": 560380,
+    "after": 41070,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/1-cb83deb5898a.png",
+    "output": "images/web/1-cb83deb5898a-cb83deb589.webp",
+    "before": 1642789,
+    "after": 97036,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/1.png",
+    "output": "images/web/1-cb83deb589.webp",
+    "before": 1642789,
+    "after": 97036,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/10-99b78f7c242d.png",
+    "output": "images/web/10-99b78f7c242d-99b78f7c24.webp",
+    "before": 529196,
+    "after": 62708,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/10.png",
+    "output": "images/web/10-99b78f7c24.webp",
+    "before": 529196,
+    "after": 62708,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/11-786690442e85.png",
+    "output": "images/web/11-786690442e85-786690442e.webp",
+    "before": 259125,
+    "after": 61208,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/11.png",
+    "output": "images/web/11-786690442e.webp",
+    "before": 259125,
+    "after": 61208,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/12-2fb4758dbc36.png",
+    "output": "images/web/12-2fb4758dbc36-2fb4758dbc.webp",
+    "before": 198246,
+    "after": 102294,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/12.png",
+    "output": "images/web/12-2fb4758dbc.webp",
+    "before": 198246,
+    "after": 102294,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/2-e08b04d0edf4.png",
+    "output": "images/web/2-e08b04d0edf4-e08b04d0ed.webp",
+    "before": 211329,
+    "after": 40440,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/2.png",
+    "output": "images/web/2-e08b04d0ed.webp",
+    "before": 211329,
+    "after": 40440,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/3-863ceea04a3e.png",
+    "output": "images/web/3-863ceea04a3e-863ceea04a.webp",
+    "before": 180293,
+    "after": 33312,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/3.png",
+    "output": "images/web/3-863ceea04a.webp",
+    "before": 180293,
+    "after": 33312,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/4-cffdaad114d5.png",
+    "output": "images/web/4-cffdaad114d5-cffdaad114.webp",
+    "before": 190338,
+    "after": 32800,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/4.png",
+    "output": "images/web/4-cffdaad114.webp",
+    "before": 190338,
+    "after": 32800,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/5-fafb5d637c64.png",
+    "output": "images/web/5-fafb5d637c64-fafb5d637c.webp",
+    "before": 129662,
+    "after": 43244,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/5.png",
+    "output": "images/web/5-fafb5d637c.webp",
+    "before": 129662,
+    "after": 43244,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/6-325625068636.png",
+    "output": "images/web/6-325625068636-3256250686.webp",
+    "before": 129230,
+    "after": 45012,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/6.png",
+    "output": "images/web/6-3256250686.webp",
+    "before": 129230,
+    "after": 45012,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/7-07c68c5369f1.png",
+    "output": "images/web/7-07c68c5369f1-07c68c5369.webp",
+    "before": 258880,
+    "after": 70612,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/7.png",
+    "output": "images/web/7-07c68c5369.webp",
+    "before": 258880,
+    "after": 70612,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/8-8840dcf3baaa.png",
+    "output": "images/web/8-8840dcf3baaa-8840dcf3ba.webp",
+    "before": 258904,
+    "after": 70610,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/8.png",
+    "output": "images/web/8-8840dcf3ba.webp",
+    "before": 258904,
+    "after": 70610,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/9-6000761a59fb.png",
+    "output": "images/web/9-6000761a59fb-6000761a59.webp",
+    "before": 343044,
+    "after": 47426,
+    "referenced": false
+  },
+  {
+    "source": "images/projects/wavely/gallery/9.png",
+    "output": "images/web/9-6000761a59.webp",
+    "before": 343044,
+    "after": 47426,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/1.png",
+    "output": "images/web/1-a8787783da.webp",
+    "before": 40304,
+    "after": 15840,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/2.png",
+    "output": "images/web/2-6ec72c309d.webp",
+    "before": 98705,
+    "after": 30940,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/3.png",
+    "output": "images/web/3-f4dfdca4a0.webp",
+    "before": 136346,
+    "after": 43858,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/4.png",
+    "output": "images/web/4-11aa1f96dc.webp",
+    "before": 13587,
+    "after": 5366,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/5.png",
+    "output": "images/web/5-0f6e6e88f6.webp",
+    "before": 29851,
+    "after": 13918,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/6.png",
+    "output": "images/web/6-d7666eaacd.webp",
+    "before": 31088,
+    "after": 12762,
+    "referenced": false
+  },
+  {
+    "source": "images/selected/newz.png",
+    "output": "images/web/newz-c29f54a16b.webp",
+    "before": 17869,
+    "after": 11838,
+    "referenced": false
+  },
+  {
+    "source": "images/signature.png",
+    "output": "images/web/signature-d920529cc1.webp",
+    "before": 696,
+    "after": 428,
+    "referenced": false
+  },
+  {
+    "source": "images/wavely-hover.png",
+    "output": "images/web/wavely-hover-15ae07a082.webp",
+    "before": 443682,
+    "after": 31952,
+    "referenced": true
+  },
+  {
+    "source": "images/wavely-unhover.png",
+    "output": "images/web/wavely-unhover-9e5b8bf27c.webp",
+    "before": 262371,
+    "after": 30794,
+    "referenced": true
+  },
+  {
+    "source": "images/wavely1-static.png",
+    "output": "images/web/wavely1-static-ea5fea8040.webp",
+    "before": 111054,
+    "after": 9346,
+    "referenced": false
+  }
+]

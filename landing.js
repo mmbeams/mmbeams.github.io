@@ -10,6 +10,64 @@
   document.addEventListener('touchmove',blockOpeningScroll,{passive:false,capture:true});
   const roll=document.querySelector('.roll');
   const buttons=[...document.querySelectorAll('.rail-button[data-roll]')];
+  // Reuse a tiny synthesized film ratchet; no audio download or per-frame work.
+  let filmAudio,filmNoise,filmInputUntil=0,filmLastClick=0;
+  const unlockFilmAudio=()=>{
+    const AudioEngine=window.AudioContext||window.webkitAudioContext;
+    if(!AudioEngine) return;
+    try{
+      if(!filmAudio){
+        filmAudio=new AudioEngine();
+        const syncAudioState=()=>{document.documentElement.dataset.filmAudio=filmAudio.state;};
+        filmAudio.addEventListener('statechange',syncAudioState);syncAudioState();
+        // Short tooth engagements form a continuous ratchet as the film moves.
+        // Damped modes provide a dry mechanical body; filtered noise adds friction.
+        filmNoise=filmAudio.createBuffer(1,Math.ceil(filmAudio.sampleRate*.024),filmAudio.sampleRate);
+        const samples=filmNoise.getChannelData(0),rate=filmAudio.sampleRate;
+        let friction=0;
+        for(let i=0;i<samples.length;i++){
+          const t=i/rate;
+          friction+=.6*((Math.random()*2-1)-friction);
+          const impact=u=>u<0?0:(1-Math.exp(-u/.00025))*(
+            .12*Math.sin(2*Math.PI*1250*u)*Math.exp(-u/.003)+
+            .10*Math.sin(2*Math.PI*2600*u)*Math.exp(-u/.0018));
+          const scrape=friction*.46*(1-Math.exp(-t/.00025))*Math.exp(-t/.0028);
+          samples[i]=impact(t)+.16*impact(t-.006)+scrape;
+        }
+      }
+      if(filmAudio.state==='suspended') filmAudio.resume().catch(()=>{});
+    }catch{}
+  };
+  const filmInput=event=>{
+    if(openingActive||event.ctrlKey||document.querySelector('.project-detail.is-open')||document.body.classList.contains('about-open')||event.target.closest('.music-panel,.world-clock')) return;
+    filmInputUntil=performance.now()+700;
+    unlockFilmAudio();
+  };
+  document.addEventListener('pointerdown',unlockFilmAudio,{passive:true,capture:true});
+  document.addEventListener('click',unlockFilmAudio,{passive:true,capture:true});
+  document.addEventListener('touchend',unlockFilmAudio,{passive:true,capture:true});
+  document.addEventListener('keydown',unlockFilmAudio,{passive:true});
+  document.addEventListener('wheel',filmInput,{passive:true,capture:true});
+  document.addEventListener('touchmove',filmInput,{passive:true,capture:true});
+  const bindFilmSound=(element,getPosition,isActive)=>{
+    let previous=getPosition(),travel=0;
+    element.addEventListener('scroll',()=>{
+      const position=getPosition(),delta=Math.abs(position-previous);previous=position;
+      const now=performance.now();
+      if(!isActive()||openingActive||now>filmInputUntil||delta>200){travel=0;return;}
+      travel+=delta;
+      const soundStep=18;
+      if(travel<soundStep||now-filmLastClick<38||filmAudio?.state!=='running') return;
+      travel=0;filmLastClick=now;document.documentElement.dataset.filmClicks=String((Number(document.documentElement.dataset.filmClicks)||0)+1);
+      const source=filmAudio.createBufferSource(),filter=filmAudio.createBiquadFilter(),gain=filmAudio.createGain();
+      source.buffer=filmNoise;source.playbackRate.value=.96+Math.random()*.08;
+      filter.type='lowpass';filter.frequency.value=4400;filter.Q.value=.5;
+      gain.gain.value=.42;
+      source.connect(filter);filter.connect(gain);gain.connect(filmAudio.destination);
+      source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start();
+    },{passive:true});
+  };
+
   document.body.appendChild(document.querySelector('.rail'));
   const intro=document.querySelector('.intro-copy');
   const mobileIntro=intro.cloneNode(true);
@@ -58,51 +116,50 @@
   const cornerLinks=document.createElement('div');cornerLinks.className='home-corners';
   const music=document.createElement('button');music.type='button';music.className='corner-music';music.setAttribute('aria-label','Play music');music.setAttribute('aria-pressed','false');music.setAttribute('aria-expanded','false');
   music.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12"/><path d="M9 5l11-2v3L9 8Z" fill="currentColor"/><ellipse cx="6" cy="17" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15" rx="3" ry="2.5" fill="currentColor"/></svg>';
-  const musicPanel=document.createElement('div');musicPanel.className='music-panel';musicPanel.setAttribute('aria-hidden','true');musicPanel.inert=true;musicPanel.id='spotify-player';music.setAttribute('aria-controls',musicPanel.id);
-  let musicHideTimer,musicController,musicReady=false,pendingMusicToggle=false;
-  // Spotify's supported controller keeps icon clicks and embedded controls in sync.
-  window.onSpotifyIframeApiReady=api=>{
-    const mount=document.createElement('div');musicPanel.appendChild(mount);
-    api.createController(mount,{uri:'spotify:playlist:2O2a0EjOAMLzZirBV7KEEo',width:'100%',height:352},controller=>{
-      musicController=controller;
-      controller.addListener('ready',()=>{
-        musicReady=true;music.removeAttribute('aria-busy');
-        if(pendingMusicToggle){pendingMusicToggle=false;controller.togglePlay();}
-      });
-      controller.addListener('playback_update',event=>{
-        const playing=!event.data.isPaused;
-        music.setAttribute('aria-pressed',String(playing));
-        music.setAttribute('aria-label',playing?'Pause music':'Play music');
-      });
-    });
+  const backgroundMusic=new Audio();backgroundMusic.preload='none';backgroundMusic.loop=true;backgroundMusic.volume=.25;
+  music.removeAttribute('aria-expanded');
+  let musicRequested=false,musicRevision=0;
+  const syncMusic=()=>{
+    music.setAttribute('aria-pressed',String(musicRequested));
+    music.setAttribute('aria-label',musicRequested?'Stop music':'Play music');
   };
-  const spotifyApi=document.createElement('script');
-  spotifyApi.src='https://open.spotify.com/embed/iframe-api/v1';spotifyApi.async=true;
-  document.head.appendChild(spotifyApi);
-  const closeMusic=()=>{
-    clearTimeout(musicHideTimer);
-    musicPanel.inert=true;musicPanel.classList.remove('is-open');musicPanel.setAttribute('aria-hidden','true');music.setAttribute('aria-expanded','false');
-  };
-  const openMusic=()=>{
-    clearTimeout(musicHideTimer);
-    musicPanel.inert=false;musicPanel.classList.add('is-open');musicPanel.setAttribute('aria-hidden','false');music.setAttribute('aria-expanded','true');
-  };
-  [music,musicPanel].forEach(element=>{
-    element.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch') openMusic();});
-    element.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch') musicHideTimer=setTimeout(closeMusic,120);});
-    element.addEventListener('focusout',event=>{if(!music.contains(event.relatedTarget)&&!musicPanel.contains(event.relatedTarget)) closeMusic();});
+  music.addEventListener('click',async()=>{
+    const revision=++musicRevision;
+    musicRequested=!musicRequested;syncMusic();
+    if(!musicRequested){backgroundMusic.pause();backgroundMusic.currentTime=0;music.removeAttribute('aria-busy');return;}
+    if(!backgroundMusic.getAttribute('src')) backgroundMusic.src='audio/bossa-antigua.mp3';
+    music.setAttribute('aria-busy','true');
+    try{await backgroundMusic.play();}
+    catch(error){if(revision===musicRevision){musicRequested=false;syncMusic();music.title='Unable to play music. Click to retry.';}}
+    finally{if(revision===musicRevision) music.removeAttribute('aria-busy');}
   });
-  music.addEventListener('click',()=>{
-    if(musicReady) musicController.togglePlay();
-    else{
-      pendingMusicToggle=!pendingMusicToggle;
-      music.setAttribute('aria-busy','true');
-      openMusic();
-    }
-  });
-  document.addEventListener('pointerdown',event=>{if(!music.contains(event.target)&&!musicPanel.contains(event.target)) closeMusic();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&musicPanel.classList.contains('is-open')){closeMusic();music.focus();}});
-  cornerLinks.appendChild(musicPanel);
+  backgroundMusic.addEventListener('error',()=>{musicRequested=false;syncMusic();music.removeAttribute('aria-busy');});
+
+  // Follow the playback clock so buffering and stopping also stop the sway.
+  const musicMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  let musicSwayFrame=0;
+  const stopMusicSway=()=>{
+    cancelAnimationFrame(musicSwayFrame);musicSwayFrame=0;
+    music.classList.remove('is-playing');
+    music.style.setProperty('--music-sway-x','0px');
+    music.style.setProperty('--music-sway-y','0px');
+    music.style.setProperty('--music-sway-angle','0deg');
+  };
+  const swayMusic=()=>{
+    if(backgroundMusic.paused||backgroundMusic.ended||musicMotionPreference.matches){stopMusicSway();return;}
+    music.classList.add('is-playing');
+    const phase=backgroundMusic.currentTime*Math.PI*2/2.1;
+    music.style.setProperty('--music-sway-x',`${Math.sin(phase)*1.1}px`);
+    music.style.setProperty('--music-sway-y',`${-Math.pow(Math.sin(phase),2)*.45}px`);
+    music.style.setProperty('--music-sway-angle',`${Math.sin(phase)*5}deg`);
+    musicSwayFrame=requestAnimationFrame(swayMusic);
+  };
+  const startMusicSway=()=>{cancelAnimationFrame(musicSwayFrame);swayMusic();};
+  backgroundMusic.addEventListener('playing',startMusicSway);
+  ['pause','ended','waiting','error'].forEach(event=>backgroundMusic.addEventListener(event,stopMusicSway));
+  musicMotionPreference.addEventListener('change',()=>{if(musicMotionPreference.matches) stopMusicSway();else if(!backgroundMusic.paused) startMusicSway();});
+
+
   const linkedin=document.querySelector('.personal-links a[aria-label="LinkedIn"]').cloneNode(true);linkedin.className='corner-linkedin';
   cornerLinks.append(music,linkedin);roll.appendChild(cornerLinks);
 
@@ -123,6 +180,10 @@
   welcome.querySelectorAll('.welcome-content > p').forEach(p=>aboutCopy.appendChild(p.cloneNode(true)));
   aboutCopy.querySelectorAll('.welcome-site').forEach((link,index)=>bindSitePreview(link,previewSites[index]));
   aboutOverlay.appendChild(aboutCopy);document.body.appendChild(aboutOverlay);
+  const musicCredit=document.createElement('p');musicCredit.className='music-credit';
+  musicCredit.innerHTML='Music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700069" target="_blank" rel="noopener noreferrer">Bossa Antigua — Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
+  aboutOverlay.appendChild(musicCredit);
+
   const aboutNotes=document.querySelector('.personal-notes');
   aboutNotes.classList.add('about-notes');aboutOverlay.appendChild(aboutNotes);
   document.querySelector('.personal-footer .personal-caption').remove();
@@ -802,7 +863,7 @@
   const detailRole=detail.querySelector('.detail-role');
   const detailTeam=detail.querySelector('.detail-team');
   const detailDescription=detail.querySelector('.detail-description');
-  const gallerySizes={"images/optimized/wavely-gallery-6-ef0cd13433.webp":[2292,1058],"images/optimized/wavely-gallery-7-a3f1dcf187.webp":[2292,1058],"images/optimized/wavely-gallery-8-454044c809.webp":[2292,1058],"images/optimized/wavely-gallery-9-e40876b3ef.webp":[2292,1058],"images/optimized/wavely-gallery-10-189924ad3c.webp":[2292,1058],"images/optimized/wavely-gallery-11-87bcc50825.webp":[2292,1058],"images/optimized/wavely-gallery-12-39a8a015c2.webp":[2292,1058],"images/optimized/huawei-1-ee692a24a95c.webp":[2560,1440],"images/optimized/huawei-3-c47f46fe.webp":[2560,1707],"images/optimized/huawei-2-0b59ae6a.webp":[2560,1707],"images/optimized/huawei-1-702fc079.webp":[2560,1440],"images/optimized/1-8888da7b.webp":[2560,1676],"images/optimized/2-53be0f70.webp":[2560,1676],"images/optimized/3-cd65d5a9.webp":[1683,1102],"images/optimized/4-a28514e8.webp":[1122,735],"images/optimized/5-57f8a80e.webp":[1134,1134],"images/optimized/6-9b15d6e2.webp":[1134,1134],"images/optimized/7-44a17a77.webp":[1134,1134],"images/optimized/8-ffb2c9fd.webp":[1134,1134],"images/optimized/9-9bef5e60.webp":[2276,930],"images/optimized/10-fb227f86.webp":[2292,930],"images/optimized/11-284b76e0.webp":[2276,1204],"images/optimized/12-36ba4c40.webp":[1134,742],"images/optimized/13-4cee4e52.webp":[1134,742],"images/optimized/1-cb83deb5898a-7db97b1d.webp":[2292,1080],"images/optimized/2-e08b04d0edf4-436e8321.webp":[2292,1058],"images/optimized/3-863ceea04a3e-9a62a7f4.webp":[2292,1058],"images/optimized/4-cffdaad114d5-fa7a4627.webp":[2292,1058],"images/optimized/5-fafb5d637c64-3ace8967.webp":[2292,2134],"images/optimized/6-325625068636-824eb188.webp":[2292,1058],"images/optimized/7-07c68c5369f1-bf187fb0.webp":[2292,1058],"images/optimized/8-8840dcf3baaa-91f4c6ee.webp":[2292,1058],"images/optimized/9-6000761a59fb-54624836.webp":[2292,1058],"images/optimized/10-99b78f7c242d-09ca35e9.webp":[2292,1058],"images/optimized/11-786690442e85-37ba5472.webp":[2292,1058],"images/optimized/12-2fb4758dbc36-3acbd3a8.webp":[2292,1058],"images/optimized/cover-abf13911.webp":[1080,1080],"images/optimized/mmstudio1-00a0153b.webp":[1080,1080],"images/optimized/mmstudio2-f0ac68a7.webp":[1080,1080],"images/optimized/mmstudio3-f9ec8921.webp":[1080,1080],"images/optimized/cover-18062e64.webp":[2560,1440],"images/optimized/1-307f8b97.webp":[2560,1440],"images/optimized/ooh1-dd956628.webp":[2560,1440],"images/optimized/ooh2-83482581.webp":[2560,1440],"images/optimized/ooh3-1cf4a7c6.webp":[2560,1440],"images/optimized/ooh5-dc9a8a60.webp":[2560,1440],"images/optimized/ooh4-6305825c.webp":[2560,1440],"images/optimized/game1-8a7c5fe2.webp":[2560,1440],"images/optimized/game2-77a7e0b8.webp":[2560,1440],"images/optimized/game3-0088352b.webp":[2560,1440],"images/optimized/game4-dc47fadd.webp":[2560,1440],"images/optimized/google1-a82d5950.webp":[2400,2400],"images/optimized/google2-4b346018.webp":[2160,2160],"images/optimized/google3-7da33fe3.webp":[2160,2160],"images/optimized/1-1e76ff02.webp":[2560,1440],"huawei/problem.png":[4000,3403],"huawei/solution1.png":[2880,1920],"images/optimized/solution2-69a129b1.webp":[2560,1707],"images/optimized/solution3-83be4e75.webp":[2560,1707],"images/optimized/motion1-d3b09ba9.webp":[1600,1164],"huawei/motion2.gif":[2090,1520],"huawei/motion3.gif":[2090,1520],"images/optimized/motion4-7e6359f6.webp":[1600,1164],"huawei/element.png":[2844,320],"huawei/element2.png":[1372,256],"huawei/element3.png":[1372,256],"huawei/element4.png":[1372,880],"huawei/element5.png":[1372,880],"huawei/element6.png":[2844,964],"huawei/bg.png":[3080,1468],"images/huawei1.gif":[2090,1520],"images/huawei3.gif":[2090,1520],"images/optimized/1-519872b7.webp":[1920,2560],"letters/cover.jpeg":[4014,5352],"images/optimized/2-54a6f915.webp":[1920,2560],"images/optimized/3-ff85a557.webp":[1920,2560],"images/optimized/live1-bb704f02.webp":[1920,2560],"images/optimized/live2-7059fbef.webp":[1920,2560],"images/optimized/live3-463aa0d7.webp":[1920,2560],"letters/setup.png":[1534,1026],"letters/cover_bg.png":[6160,3566],"images/letters1.jpeg":[4014,5352],"images/letters2.jpeg":[4160,5546],"images/letters3.jpeg":[4148,5531],"images/optimized/wavely-gallery-6-00f4accff8.webp":[2292,1058],"images/optimized/wavely-gallery-7-26435a4971.webp":[2292,1058],"images/optimized/wavely-gallery-8-9c3574c9b2.webp":[2292,1058],"images/optimized/wavely-gallery-9-806859e2b2.webp":[2292,1058],"images/optimized/wavely-gallery-10-5e76a3da29.webp":[2292,1058],"images/optimized/wavely-gallery-11-8b54c5032f.webp":[2292,1058],"images/optimized/mmstudio-gallery-1-22bf2879cb.webp":[2160,2160],"images/optimized/mmstudio-gallery-2-a1edb73bd4.webp":[2160,2160],"images/optimized/mmstudio-gallery-3-d3c86cb18f.webp":[2160,2160],"images/optimized/mmstudio-gallery-4-07e3424c25.webp":[2160,2160],"images/optimized/nomi-gallery-1-13b2b3b5c1.webp":[1920,1280]};
+  const gallerySizes={"images/optimized/wavely-gallery-6-ef0cd13433.webp":[2292,1058],"images/optimized/wavely-gallery-7-a3f1dcf187.webp":[2292,1058],"images/optimized/wavely-gallery-8-454044c809.webp":[2292,1058],"images/optimized/wavely-gallery-9-e40876b3ef.webp":[2292,1058],"images/optimized/wavely-gallery-10-189924ad3c.webp":[2292,1058],"images/optimized/wavely-gallery-11-87bcc50825.webp":[2292,1058],"images/optimized/wavely-gallery-12-39a8a015c2.webp":[2292,1058],"images/optimized/huawei-1-ee692a24a95c.webp":[2560,1440],"images/optimized/huawei-3-c47f46fe.webp":[2560,1707],"images/optimized/huawei-2-0b59ae6a.webp":[2560,1707],"images/optimized/huawei-1-702fc079.webp":[2560,1440],"images/optimized/1-8888da7b.webp":[2560,1676],"images/optimized/2-53be0f70.webp":[2560,1676],"images/optimized/3-cd65d5a9.webp":[1683,1102],"images/optimized/4-a28514e8.webp":[1122,735],"images/optimized/5-57f8a80e.webp":[1134,1134],"images/optimized/6-9b15d6e2.webp":[1134,1134],"images/optimized/7-44a17a77.webp":[1134,1134],"images/optimized/8-ffb2c9fd.webp":[1134,1134],"images/optimized/9-9bef5e60.webp":[2276,930],"images/optimized/10-fb227f86.webp":[2292,930],"images/optimized/11-284b76e0.webp":[2276,1204],"images/optimized/12-36ba4c40.webp":[1134,742],"images/optimized/13-4cee4e52.webp":[1134,742],"images/optimized/1-cb83deb5898a-7db97b1d.webp":[2292,1080],"images/optimized/2-e08b04d0edf4-436e8321.webp":[2292,1058],"images/optimized/3-863ceea04a3e-9a62a7f4.webp":[2292,1058],"images/optimized/4-cffdaad114d5-fa7a4627.webp":[2292,1058],"images/optimized/5-fafb5d637c64-3ace8967.webp":[2292,2134],"images/optimized/6-325625068636-824eb188.webp":[2292,1058],"images/optimized/7-07c68c5369f1-bf187fb0.webp":[2292,1058],"images/optimized/8-8840dcf3baaa-91f4c6ee.webp":[2292,1058],"images/optimized/9-6000761a59fb-54624836.webp":[2292,1058],"images/optimized/10-99b78f7c242d-09ca35e9.webp":[2292,1058],"images/optimized/11-786690442e85-37ba5472.webp":[2292,1058],"images/optimized/12-2fb4758dbc36-3acbd3a8.webp":[2292,1058],"images/optimized/cover-abf13911.webp":[1080,1080],"images/optimized/mmstudio1-00a0153b.webp":[1080,1080],"images/optimized/mmstudio2-f0ac68a7.webp":[1080,1080],"images/optimized/mmstudio3-f9ec8921.webp":[1080,1080],"images/optimized/cover-18062e64.webp":[2560,1440],"images/optimized/1-307f8b97.webp":[2560,1440],"images/optimized/ooh1-dd956628.webp":[2560,1440],"images/optimized/ooh2-83482581.webp":[2560,1440],"images/optimized/ooh3-1cf4a7c6.webp":[2560,1440],"images/optimized/ooh5-dc9a8a60.webp":[2560,1440],"images/optimized/ooh4-6305825c.webp":[2560,1440],"images/optimized/game1-8a7c5fe2.webp":[2560,1440],"images/optimized/game2-77a7e0b8.webp":[2560,1440],"images/optimized/game3-0088352b.webp":[2560,1440],"images/optimized/game4-dc47fadd.webp":[2560,1440],"images/optimized/google1-a82d5950.webp":[2400,2400],"images/optimized/google2-4b346018.webp":[2160,2160],"images/optimized/google3-7da33fe3.webp":[2160,2160],"images/optimized/1-1e76ff02.webp":[2560,1440],"huawei/problem.png":[4000,3403],"huawei/solution1.png":[2880,1920],"images/optimized/solution2-69a129b1.webp":[2560,1707],"images/optimized/solution3-83be4e75.webp":[2560,1707],"images/optimized/motion1-d3b09ba9.webp":[1600,1164],"huawei/motion2.gif":[2090,1520],"huawei/motion3.gif":[2090,1520],"images/optimized/motion4-7e6359f6.webp":[1600,1164],"huawei/element.png":[2844,320],"huawei/element2.png":[1372,256],"huawei/element3.png":[1372,256],"huawei/element4.png":[1372,880],"huawei/element5.png":[1372,880],"huawei/element6.png":[2844,964],"huawei/bg.png":[3080,1468],"images/huawei1.gif":[2090,1520],"images/huawei3.gif":[2090,1520],"images/optimized/1-519872b7.webp":[1920,2560],"letters/cover.jpeg":[4014,5352],"images/optimized/2-54a6f915.webp":[1920,2560],"images/optimized/3-ff85a557.webp":[1920,2560],"images/optimized/live1-bb704f02.webp":[1920,2560],"images/optimized/live2-7059fbef.webp":[1920,2560],"images/optimized/live3-463aa0d7.webp":[1920,2560],"letters/setup.png":[1534,1026],"letters/cover_bg.png":[6160,3566],"images/web/letters1-8d3c7d511c.webp":[4014,5352],"images/web/letters2-89c63a2266.webp":[4160,5546],"images/web/letters3-b51495a9da.webp":[4148,5531],"images/optimized/wavely-gallery-6-00f4accff8.webp":[2292,1058],"images/optimized/wavely-gallery-7-26435a4971.webp":[2292,1058],"images/optimized/wavely-gallery-8-9c3574c9b2.webp":[2292,1058],"images/optimized/wavely-gallery-9-806859e2b2.webp":[2292,1058],"images/optimized/wavely-gallery-10-5e76a3da29.webp":[2292,1058],"images/optimized/wavely-gallery-11-8b54c5032f.webp":[2292,1058],"images/optimized/mmstudio-gallery-1-22bf2879cb.webp":[2160,2160],"images/optimized/mmstudio-gallery-2-a1edb73bd4.webp":[2160,2160],"images/optimized/mmstudio-gallery-3-d3c86cb18f.webp":[2160,2160],"images/optimized/mmstudio-gallery-4-07e3424c25.webp":[2160,2160],"images/optimized/nomi-gallery-1-13b2b3b5c1.webp":[1920,1280]};
   const detailGallery=document.createElement('div');
   detailGallery.className='detail-gallery';
   detail.querySelector('.detail-inner').appendChild(detailGallery);
@@ -876,6 +937,17 @@
   });
   document.querySelectorAll('[data-cover]').forEach(frame=>{ const cover=new Image(); cover.src=frame.dataset.cover; });
   let detailOpen=false, detailTransitionImage=null, detailTransitionTimer=0;
+  const syncDetailCorners=()=>{
+    if(!detailOpen) return;
+    const atBottom=detail.scrollHeight-detail.clientHeight-detail.scrollTop<=60;
+    cornerLinks.classList.toggle('is-at-bottom',atBottom);
+    cornerLinks.inert=!atBottom;
+    if(!atBottom){showSocial(false);hideWelcomePreview();}
+  };
+  detail.addEventListener('scroll',syncDetailCorners,{passive:true});
+  detail.addEventListener('load',syncDetailCorners,true);
+  window.addEventListener('resize',syncDetailCorners);
+
   const clearDetailTransition=()=>{
     clearTimeout(detailTransitionTimer);
     if(detailTransitionImage){ detailTransitionImage.remove(); detailTransitionImage=null; }
@@ -893,6 +965,7 @@
     clearDetailTransition();
     detail.querySelectorAll('video').forEach(video=>video.pause());
     rail.classList.remove('has-detail');
+    roll.appendChild(cornerLinks);cornerLinks.classList.remove('detail-corners','is-at-bottom');cornerLinks.inert=false;
     collapseNav();
     detail.classList.remove('is-open'); detail.setAttribute('aria-hidden','true'); detailOpen=false;
     detailTransitionTimer=setTimeout(()=>{detail.hidden=true},420);
@@ -913,6 +986,8 @@
     clearDetailTransition();
     setPasswordGate(false);
     detail.hidden=false; detailOpen=true; detail.scrollTop=0;
+    document.body.appendChild(cornerLinks);cornerLinks.classList.add('detail-corners');cornerLinks.classList.remove('is-at-bottom');cornerLinks.inert=true;
+    requestAnimationFrame(syncDetailCorners);
     rail.classList.add('has-detail');collapseNav();
     detailTitle.textContent=frame.dataset.title.replace(/\n/g,' ');
     detail.querySelector('.detail-switcher').hidden=frame.dataset.caseStudy!=='true';
@@ -1013,8 +1088,8 @@
   const personalAxis=()=>personalHorizontal?'scrollLeft':'scrollTop';
   const personalWindow=document.createElement('div');personalWindow.className='personal-window';
   personalWindow.tabIndex=0;personalWindow.setAttribute('role','region');personalWindow.setAttribute('aria-label','Personal photos — scroll to browse');
-  let photos=['images/personal/1.png','images/personal/2.jpg','images/personal/3.jpg','images/personal/4.jpg','images/personal/5.jpg','images/personal/6.jpg'];
-  const deckPhotos=[photos,['images/personal/frame2/1.jpg', 'images/personal/frame2/2.jpg', 'images/personal/frame2/3.jpg', 'images/personal/frame2/4.jpg', 'images/personal/frame2/5.jpg', 'images/personal/frame2/6.jpg', 'images/personal/frame2/7.jpg', 'images/personal/frame2/8.JPG', 'images/personal/frame2/9.jpg', 'images/personal/frame2/10.JPG', 'images/personal/frame2/11.jpg', 'images/personal/frame2/12.jpg', 'images/personal/frame2/13.jpg']];
+  let photos=['images/web/1-dd6e3f2a93.webp','images/web/2-efc2f15829.webp','images/web/3-bfde23db67.webp','images/web/4-8346d46492.webp','images/web/5-9293756451.webp','images/web/6-34cc87583b.webp'];
+  const deckPhotos=[photos,['images/web/1-e2fd739441.webp', 'images/web/2-2e9decbd9b.webp', 'images/web/3-2afffd34f0.webp', 'images/web/4-048d323889.webp', 'images/web/5-d6e31b9e7e.webp', 'images/web/6-d01cc1402d.webp', 'images/web/7-d5fc748b9e.webp', 'images/web/8-90a800d978.webp', 'images/web/9-3e1a9a94f2.webp', 'images/web/10-60b93667c1.webp', 'images/web/11-bd8f9de62b.webp', 'images/web/12-cb1819ac56.webp', 'images/web/13-1718b4c1ba.webp']];
   const renderPersonalPhotos=()=>{
     personalWindow.replaceChildren();
   for(let cycle=0;cycle<3;cycle++) photos.forEach((src,index)=>{
@@ -1024,7 +1099,7 @@
   });
   };
   renderPersonalPhotos();
-  personalImage.src='images/personal/frame.png';personalImage.alt='Personal photo frame';
+  personalImage.src='images/web/frame-a3605ce32b.webp';personalImage.alt='Personal photo frame';
   personalStage.append(personalImage);
   const personalTrack=document.querySelector('.about-track');
   personalTrack.appendChild(personalWindow);
@@ -1036,10 +1111,10 @@
     const stage=index===0?personalStage:document.createElement('div');
     if(index){stage.className='personal-deck-stage deck-'+index;personalContent.appendChild(stage);deckStages.push(stage);}
     stage.dataset.deckIndex=index;
-    if(index===1){const image=document.createElement('img');image.src='images/personal/frame2.png?v=149';image.className='deck-frame-image';image.alt='Frame 2';stage.appendChild(image);}
+    if(index===1){const image=document.createElement('img');image.src='images/web/frame2-c8dd82d22b.webp?v=149';image.className='deck-frame-image';image.alt='Frame 2';stage.appendChild(image);}
     if(index===2){
       for(let card=0;card<5;card++){
-        const image=document.createElement('img');image.src='images/personal/frame3.png';image.className='deck-frame-image frame3-card';image.alt='Frame 3 — '+(card+1);image.style.setProperty('--card',card);stage.appendChild(image);
+        const image=document.createElement('img');image.src='images/web/frame3-e423addff3.webp';image.className='deck-frame-image frame3-card';image.alt='Frame 3 — '+(card+1);image.style.setProperty('--card',card);stage.appendChild(image);
       }
     }
     const button=document.createElement('button');button.type='button';button.className='deck-select';button.setAttribute('aria-label','Open frame '+(index+1));stage.appendChild(button);deckButtons.push(button);
@@ -1100,33 +1175,40 @@
   const deckPositions=[0,0,0,0];
   const personalPhotoMeta=document.createElement('p');personalPhotoMeta.className='personal-photo-meta';personalPhotoMeta.setAttribute('aria-live','polite');
   personalStage.appendChild(personalPhotoMeta);
+  const personalNote=document.createElement('p');personalNote.className='personal-photo-note';personalNote.setAttribute('aria-live','polite');personalStage.appendChild(personalNote);
+  const photoNotes=['my fav one','me graduate!','i love delores park :)','hackathon is fun. sometimes','ny winter, home, and my product','i love chelsea :)'];
   const photoLabels=['SF 01/24','NY 05/26','SF 02/26','SF 02/26','NY 01/26','NY 03/26'];
+  const filmNotes=['','i love go out on a boat!','forgot where it is','','','tokyo is yammy','','',''];
+  const filmLabels=['miami 03/26','miami 03/26','','hawaii 03/25','hawaii 03/35','tokyo 05/25','tokyo 05/25','fujisawa 07/24','alaska 01/23'];
   let personalStep=0,personalMetaIndex=-1,personalMetaRevision=0;
   const personalMetaAnimations=[];
   const syncPersonalMeta=()=>{
-    if(activeDeck!==0) return;
+    if(activeDeck>1) return;
+    deckStages[activeDeck].append(personalPhotoMeta,personalNote);
     const index=personalStep?((Math.round(personalWindow[personalAxis()]/personalStep)%photos.length)+photos.length)%photos.length:0;
-    const text=photoLabels[index],previous=personalPhotoMeta.dataset.text||'';
     if(index===personalMetaIndex) return;
     const direction=personalMetaIndex<0?1:((index-personalMetaIndex+photos.length)%photos.length<=photos.length/2?1:-1);
     personalMetaIndex=index;
     const revision=++personalMetaRevision;
     personalMetaAnimations.splice(0).forEach(animation=>animation.cancel());
-    personalPhotoMeta.classList.remove('is-reeling');
-    personalPhotoMeta.textContent=text;personalPhotoMeta.dataset.text=text;
-    if(!previous||openingActive||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const node=personalPhotoMeta.firstChild,box=personalPhotoMeta.getBoundingClientRect();
+    [[personalPhotoMeta,(activeDeck===0?photoLabels:filmLabels)[index]||''],[personalNote,(activeDeck===0?photoNotes:filmNotes)[index]||'']].forEach(([label,text])=>{
+    const previous=label.dataset.text||'';
+    label.classList.remove('is-reeling');
+    label.textContent=text;label.dataset.text=text;
+    if(!text||!previous||openingActive||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(personalHorizontal){const result=makeHorizontalReel(label,previous,text,direction);personalMetaAnimations.push(result.animation);label.classList.add('is-reeling');return;}
+    const node=label.firstChild,box=label.getBoundingClientRect();
     const overlay=document.createElement('span');overlay.className='copy-reels';overlay.setAttribute('aria-hidden','true');
     let offset=0;
     [...text].forEach((char,i)=>{
       const range=document.createRange();range.setStart(node,offset);offset+=char.length;range.setEnd(node,offset);
       if(!char.trim()) return;
-      const rect=range.getBoundingClientRect(),height=parseFloat(getComputedStyle(personalPhotoMeta).fontSize);
+      const rect=range.getBoundingClientRect(),height=parseFloat(getComputedStyle(label).fontSize);
       const slot=document.createElement('span');slot.className='copy-reel-slot';
       slot.style.cssText=`left:${rect.left-box.left}px;top:${rect.top-box.top+(rect.height-height)/2}px;width:${rect.width+1}px;height:${height}px`;
       const strip=document.createElement('span');
-      const alphabet=/[A-Z]/.test(char)?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'0123456789';
-      if(char===previous[i]||!/[A-Z0-9]/.test(char)){
+      const alphabet=/[a-z]/.test(char)?'abcdefghijklmnopqrstuvwxyz':/[A-Z]/.test(char)?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':'0123456789';
+      if(char===previous[i]||!/[A-Za-z0-9]/.test(char)){
         slot.textContent=char;slot.style.lineHeight=height+'px';overlay.appendChild(slot);return;
       }
       const origin=Math.max(0,alphabet.indexOf(char));
@@ -1137,13 +1219,15 @@
       const from=direction>0?0:-height*4,to=direction>0?-height*4:0;
       personalMetaAnimations.push(strip.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:reelDuration,delay:Math.min(i*4,72),easing:'cubic-bezier(.33,1,.68,1)',fill:'both'}));
     });
-    personalPhotoMeta.appendChild(overlay);personalPhotoMeta.classList.add('is-reeling');
+    label.appendChild(overlay);label.classList.add('is-reeling');
+    });
     Promise.all(personalMetaAnimations.map(animation=>animation.finished)).then(()=>{
       if(revision!==personalMetaRevision) return;
-      personalPhotoMeta.textContent=text;personalPhotoMeta.classList.remove('is-reeling');personalMetaAnimations.length=0;
+      [personalPhotoMeta,personalNote].forEach(label=>{label.textContent=label.dataset.text;label.classList.remove('is-reeling');});personalMetaAnimations.length=0;
     },()=>{});
   };
   personalWindow.addEventListener('scroll',syncPersonalMeta,{passive:true});
+  bindFilmSound(personalWindow,()=>personalWindow[personalAxis()],()=>shell.dataset.roll==='about');
   syncPersonalMeta();
   const spacePersonalStrip=()=>{
     const frame=deckStages[activeDeck].getBoundingClientRect();
@@ -1226,6 +1310,7 @@
     deckPositions[activeDeck]=personalStep?personalWindow[personalAxis()]/personalStep:photos.length;
     cancelAnimationFrame(personalAnimation);clearTimeout(personalTimer);personalSnapping=true;
     cancelAnimationFrame(deckRaf);clearTimeout(deckTransition);
+    personalMetaIndex=-1;
     activeDeck=index;personalContent.dataset.deck=String(index);personalContent.classList.remove('deck-expanded');
     if(index<2){photos=deckPhotos[index];renderPersonalPhotos();}
     personalWindow.hidden=index>=2;
@@ -1272,6 +1357,7 @@
     });
     let horizontal=false;
     const position=()=>horizontal?'scrollLeft':'scrollTop';
+    bindFilmSound(track,()=>track[position()],()=>shell.dataset.roll!=='about');
     // Every horizontal slice uses the same viewport-centered sphere.
     const sphereLayers=originals.map(frame=>{
       const image=frame.querySelector('.frame-image');
@@ -1280,7 +1366,7 @@
       const slices=Array.from({length:sliceCount},(_,index)=>{
         const slice=document.createElement('div');slice.className='sphere-slice';
         for(const source of image.querySelectorAll('img')){
-          const copy=source.cloneNode();copy.alt='';
+          const copy=source.cloneNode();copy.alt='';copy.loading='lazy';copy.decoding='async';
           slice.appendChild(copy);
         }
         if(frame.classList.contains('welcome-frame')){
@@ -1306,21 +1392,25 @@
     let sphereRaf=0;
     const renderSphere=()=>{
       sphereRaf=0;
+      if(!track.getClientRects().length) return;
+      const frameRects=new Map(sphereLayers.map(({frame})=>[frame,frame.getBoundingClientRect()]));
       if(horizontal){
         const bounds=track.getBoundingClientRect(),center=bounds.left+bounds.width/2;
         const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
         const pixel=1/(devicePixelRatio||1);
         sphereLayers.forEach(({frame,image,layer,slices})=>{
-          const rect=frame.getBoundingClientRect();
+          const rect=frameRects.get(frame);
           if(rect.right<bounds.left-rect.width*.2||rect.left>bounds.right+rect.width*.2) return;
           const radius=Math.max(bounds.width*.95,rect.width*1.4);
           image.classList.toggle('has-sphere',!reducedMotion);
           layer.style.clipPath=reducedMotion?'none':`ellipse(${radius}px ${rect.height/2}px at ${center-rect.left}px 50%)`;
+          const geometryKey=`h:${rect.width}:${rect.height}:${devicePixelRatio}`;
+          const resize=layer.dataset.geometry!==geometryKey;layer.dataset.geometry=geometryKey;
           slices.forEach((slice,index)=>{
             const left=Math.max(0,Math.floor(rect.width*index/slices.length/pixel)*pixel-pixel);
             const right=Math.min(rect.width,Math.ceil(rect.width*(index+1)/slices.length/pixel)*pixel+pixel);
-            slice.style.left=left+'px';slice.style.right='auto';slice.style.top='0px';slice.style.width=(right-left)+'px';slice.style.height=rect.height+'px';
-            for(const copy of slice.children){copy.style.width=rect.width+'px';copy.style.height=rect.height+'px';copy.style.left=-left+'px';copy.style.top='0px';}
+            if(resize){slice.style.left=left+'px';slice.style.right='auto';slice.style.top='0px';slice.style.width=(right-left)+'px';slice.style.height=rect.height+'px';
+            for(const copy of slice.children){copy.style.width=rect.width+'px';copy.style.height=rect.height+'px';copy.style.left=-left+'px';copy.style.top='0px';}}
             const nearest=Math.max(rect.left+left,Math.min(center,rect.left+right));
             const normalized=Math.min(.92,Math.abs(nearest-center)/radius);
             slice.style.transform=`scaleY(${reducedMotion?1:Math.sqrt(1-normalized*normalized)})`;
@@ -1332,26 +1422,29 @@
       const center=bounds.top+bounds.height/2;
       const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
       sphereLayers.forEach(({frame,image,layer,slices})=>{
-        const rect=frame.getBoundingClientRect();
+        const rect=frameRects.get(frame);
         const visibilityPadding=mobile.matches?rect.height*.2:rect.height;
         if(rect.bottom<bounds.top-visibilityPadding||rect.top>bounds.bottom+visibilityPadding) return;
         const radius=Math.max(bounds.height*.95,rect.height*1.4);
         image.classList.toggle('has-sphere',!reducedMotion);
         // A continuous ellipse removes the staircase silhouette of the horizontal strips.
-        layer.style.clipPath=reducedMotion?'none':`ellipse(${image.clientWidth/2}px ${radius}px at 50% ${center-rect.top}px)`;
+        layer.style.clipPath=reducedMotion?'none':`ellipse(${rect.width/2}px ${radius}px at 50% ${center-rect.top}px)`;
+        const geometryKey=`v:${rect.width}:${rect.height}:${devicePixelRatio}`;
+        const resize=layer.dataset.geometry!==geometryKey;layer.dataset.geometry=geometryKey;
         slices.forEach((slice,index)=>{
           // Overlap rasterized edges without rescaling each slice's source image.
           const pixel=1/(window.devicePixelRatio || 1);
           const sliceCount=slices.length;
           const top=Math.max(0,Math.floor(rect.height*index/sliceCount/pixel)*pixel-pixel);
           const bottom=Math.min(rect.height,Math.ceil(rect.height*(index+1)/sliceCount/pixel)*pixel+pixel);
-          slice.style.left='0px';slice.style.right='0px';slice.style.width='auto';
+          if(resize){slice.style.left='0px';slice.style.right='0px';slice.style.width='auto';
           slice.style.top=`${top}px`;
           slice.style.height=`${bottom-top}px`;
           for(const copy of slice.children){
             copy.style.width='100%';copy.style.left='0px';
             copy.style.height=`${rect.height}px`;
             copy.style.top=`${-top}px`;
+          }
           }
           // Cover the widest point of this overlapped strip; the ellipse trims its edges.
           const nearestY=Math.max(rect.top+top,Math.min(center,rect.top+bottom));
