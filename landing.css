@@ -757,7 +757,7 @@ body[data-opening="text"] .layout-controls button,body[data-opening="text"] .soc
 .cursor-square.label-below .cursor-date{bottom:auto;top:calc(100% + 21px)}
 
 .about-notes{position:absolute;right:26%;top:50%;transform:translateY(-50%);color:var(--ink);font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;letter-spacing:-.04em;text-align:right}
-@media(max-width:767px){.about-notes{right:24px;top:calc(50% + 110px)}}
+@media(max-width:767px){.about-notes{right:24px;top:50%}}
 @media(pointer:fine){.about-notes{cursor:none}}
 
 .music-credit{position:absolute;bottom:60px;left:24px;right:24px;text-align:center;font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;color:var(--ink)}
@@ -789,3 +789,20 @@ body:has(.project-detail.is-open) .layout-controls{display:none}
 .detail-corners .corner-music,.detail-corners .linkedin-corner{transition:opacity .25s ease,visibility .25s ease}
 .detail-corners:not(.is-at-bottom) .corner-music,
 .detail-corners:not(.is-at-bottom) .linkedin-corner{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Keep mobile corner labels on the same typographic baseline. */
+@media(max-width:767px){
+  .corner-about{top:var(--corner-inset);font-size:var(--subtitle-size);line-height:1.5;letter-spacing:-.04em}
+  .social-caption{font-size:var(--subtitle-size);line-height:1.5}
+}
+
+/* One shared top row and type scale for About, time and footer copy. */
+.corner-about,.clock-trigger{height:24px;display:flex;align-items:center;font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;letter-spacing:-.04em}
+.clock-corner .shanghai-clock{display:block;font:inherit;letter-spacing:inherit}
+@media(max-width:767px){
+  .rail{height:24px;min-height:24px;align-items:center}
+  .rail .rail-button,.rail .theme-toggle{height:24px;min-height:24px}
+  /* Touch has no stable hover: keep one image instead of crossfading on every stop. */
+  .roll .film-frame .image-unhover,.roll.is-scrolling .film-frame .image-unhover{opacity:0}
+  .roll .film-frame .image-hover,.roll.is-scrolling .film-frame .image-hover{opacity:1}
+}

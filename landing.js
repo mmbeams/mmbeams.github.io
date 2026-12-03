@@ -1273,7 +1273,8 @@
   };
   let personalTimer=0,personalAnimation=0,personalSnapping=false,personalTouch=false;
   const settlePersonal=()=>{
-    if(!personalStep||personalTouch) return;
+    if(!personalStep||personalTouch||personalSnapping) return;
+    normalizePersonalLoop();
     const start=personalWindow[personalAxis()],target=Math.round(start/personalStep)*personalStep;
     const started=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:200;
     personalSnapping=true;
@@ -1285,18 +1286,29 @@
     };
     personalAnimation=requestAnimationFrame(tick);
   };
+  let personalNormalizing=false;
+  const normalizePersonalLoop=()=>{
+    if(personalNormalizing||personalTouch||personalSnapping||!personalStep) return;
+    const cycle=photos.length*personalStep,position=personalWindow[personalAxis()];
+    let shift=0;
+    if(position<cycle-personalStep/2) shift=cycle;
+    else if(position>=2*cycle-personalStep/2) shift=-cycle;
+    if(!shift) return;
+    personalNormalizing=true;
+    personalWindow[personalAxis()]=position+shift;
+    personalNormalizing=false;
+    spacePersonalStrip();
+  };
   personalWindow.addEventListener('scroll',()=>{
     if(!personalStep) return;
     spacePersonalStrip();
     personalTrack.classList.add('is-scrolling');
-    if(personalSnapping) return;
-    const cycle=photos.length*personalStep;
-    if(personalWindow[personalAxis()]<cycle-personalStep/2) personalWindow[personalAxis()]+=cycle;
-    else if(personalWindow[personalAxis()]>=2*cycle-personalStep/2) personalWindow[personalAxis()]-=cycle;
-    clearTimeout(personalTimer);personalTimer=setTimeout(settlePersonal,120);
+    if(personalSnapping||personalTouch) return;
+    if(!mobile.matches) normalizePersonalLoop();
+    clearTimeout(personalTimer);personalTimer=setTimeout(settlePersonal,mobile.matches?180:120);
   },{passive:true});
   personalWindow.addEventListener('touchstart',()=>{personalTouch=true;cancelAnimationFrame(personalAnimation);personalSnapping=false;clearTimeout(personalTimer);},{passive:true});
-  for(const event of ['touchend','touchcancel']) personalWindow.addEventListener(event,()=>{personalTouch=false;clearTimeout(personalTimer);personalTimer=setTimeout(settlePersonal,90);},{passive:true});
+  for(const event of ['touchend','touchcancel']) personalWindow.addEventListener(event,()=>{personalTouch=false;clearTimeout(personalTimer);personalTimer=setTimeout(settlePersonal,180);},{passive:true});
   // Route page-wide wheel input to the personal film strip exactly once.
   document.addEventListener('wheel',event=>{
     if(shell.dataset.roll!=='about'||activeDeck>=2||detailOpen||event.ctrlKey||event.target.closest('.music-panel,.world-clock')) return;
@@ -1461,7 +1473,7 @@
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',scheduleSphere);
     let yearPosition = track[position()];
     track.addEventListener('scroll', () => {
-      normalizeLoop();
+      if(!mobile.matches) normalizeLoop();
       const delta = track[position()]-yearPosition;
       yearPosition = track[position()];
       syncCopy(track, Math.sign(delta) || 1);
@@ -1469,13 +1481,16 @@
     let step=0,timer,animation=0,snapping=false,touchActive=false;
     let glide=0,gliding=false,destination=0,glidePosition=0,lastTick=0,lastInput=0;
     // Recycle the actual cards, retaining media and project identity without duplicate galleries.
+    let normalizing=false;
     const normalizeLoop=()=>{
-      if(!step||snapping||!visible()) return;
+      if(normalizing||!step||snapping||touchActive||!visible()) return;
+      normalizing=true;
       let shift=0;
       const lower=step*2,upper=step*(originals.length-3);
       while(track[position()]+shift<lower){track.prepend(track.lastElementChild);shift+=step;}
       while(track[position()]+shift>upper){track.appendChild(track.firstElementChild);shift-=step;}
       if(shift){track[position()]+=shift;yearPosition+=shift;glidePosition+=shift;destination+=shift;}
+      normalizing=false;
     };
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     const visible=()=>track.getClientRects().length>0;
@@ -1484,10 +1499,11 @@
       cancelAnimationFrame(glide);gliding=false;
       snapping=false;
       clearTimeout(timer);
-      timer=setTimeout(settle,mobile.matches?90:180);
+      timer=setTimeout(settle,180);
     };
     const settle=()=>{
       if(touchActive||!visible()||!step||snapping||gliding) return;
+      normalizeLoop();
       if(track[position()]<=1){roll.classList.remove('is-scrolling');return;}
       const bounds=track.getBoundingClientRect();
       const center=horizontal?bounds.left+bounds.width/2:bounds.top+bounds.height/2;
@@ -1523,7 +1539,7 @@
       track.addEventListener(event,interrupt,{passive:true});
     }
     track.addEventListener('touchstart',()=>{touchActive=true;},{passive:true});
-    for(const event of ['touchend','touchcancel']) track.addEventListener(event,()=>{touchActive=false;clearTimeout(timer);timer=setTimeout(settle,mobile.matches?90:180);},{passive:true});
+    for(const event of ['touchend','touchcancel']) track.addEventListener(event,()=>{touchActive=false;clearTimeout(timer);timer=setTimeout(settle,180);},{passive:true});
     const glideTick=now=>{
       if(!visible()){gliding=false;return;}
       const dt=Math.min(40,now-lastTick||16.7);
@@ -1574,7 +1590,7 @@
     track.addEventListener('scroll',()=>{
       if(!visible()||!step||snapping||gliding) return;
       roll.classList.add('is-scrolling');
-      clearTimeout(timer);timer=setTimeout(settle,mobile.matches?90:180);
+      clearTimeout(timer);timer=setTimeout(settle,180);
     },{passive:true});
     const layoutControls=document.createElement('div');layoutControls.className='layout-controls';layoutControls.setAttribute('role','group');layoutControls.setAttribute('aria-label','Work layout');
     layoutControls.innerHTML='<button type="button" data-layout="vertical" aria-label="Vertical layout" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="8" y="5.6667" width="6" height="10.6667"/></svg></button><button type="button" data-layout="horizontal" aria-label="Horizontal layout" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="5.6667" y="8" width="10.6667" height="6"/></svg></button>';
