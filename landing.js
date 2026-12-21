@@ -379,7 +379,7 @@
   const updateCursor=()=>{
     cursorFrame=0;
     // The cursor square is hidden on touch layouts; avoid image sampling during scroll.
-    if(mobile.matches) return;
+    if(mobile.matches||openingActive||!loader.classList.contains('is-done')) return;
     cursor.classList.toggle('on-midtone',pointerVisible&&onMidtone(pointerX,pointerY));
     const navBounds=rail.getBoundingClientRect();
     rail.classList.toggle('on-midtone',onMidtone(navBounds.left+navBounds.width/2,navBounds.top+navBounds.height/2));
@@ -659,6 +659,7 @@
       if(revision!==entryRevision) return;
       drawing?.remove();overlay?.remove();cornerOverlay?.remove();animations.forEach(animation=>animation.cancel());
       delete document.body.dataset.opening;delete document.body.dataset.openingPage;openingActive=false;
+      scheduleCursor();
       document.removeEventListener('wheel',blockOpeningScroll,true);
       document.removeEventListener('touchmove',blockOpeningScroll,true);
     }

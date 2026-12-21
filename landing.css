@@ -594,6 +594,7 @@ body[data-opening="expand"] .welcome-frame .frame-image{transition:transform .75
 body .entry-drawing.is-leaving b,body .entry-drawing.is-leaving i,body .entry-drawing.is-leaving>svg{transform-origin:bottom right;animation:measure-erase var(--guide-exit) var(--guide-hold,1s) var(--guide-ease) both}
 html:has(.loader:not(.is-done),body[data-opening]),html:has(.loader:not(.is-done),body[data-opening]) *{cursor:none!important}
 body:has(.loader:not(.is-done)) .cursor-square,body[data-opening] .cursor-square{display:none!important}
+body:has(.loader:not(.is-done))::after,body[data-opening]::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:auto;cursor:none}
 @media(max-width:767px){.entry-drawing>i{display:none}}
 body .entry-drawing.is-leaving i:nth-child(n+3){animation-name:entry-rule-exit-y}
 @keyframes entry-rule-exit-x{to{transform:scaleX(0)}}
