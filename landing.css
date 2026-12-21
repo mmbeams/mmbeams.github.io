@@ -283,6 +283,7 @@ body:has(.loader:not(.is-done)) > .rail{visibility:hidden}
 .sphere-surface{position:absolute;inset:0;pointer-events:none;display:none}
 .frame-image.has-sphere > img{visibility:hidden}
 .frame-image.continuous-cover.has-sphere > img{visibility:visible}
+.film-frame[data-project-slug="letters-i-couldn-t-say"] .image-unhover{filter:grayscale(1)}
 .frame-image.has-sphere .sphere-surface{display:block}
 .sphere-slice{position:absolute;left:0;right:0;overflow:hidden;transform-origin:center}
 .frame-image .sphere-slice img{bottom:auto;object-fit:cover;transition:opacity .22s ease}
