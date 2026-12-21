@@ -240,7 +240,7 @@
   const instagram=document.createElement('a');instagram.className='corner-social-link';instagram.setAttribute('aria-label','Instagram');instagram.href='https://www.instagram.com/mmfi1ms?jplx=cm82aGQzMWppZjIz';instagram.target='_blank';instagram.rel='noopener noreferrer';
   instagram.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>';
   socialExtras.append(spotify,instagram,gmail);linkedinWrapper.appendChild(socialExtras);
-  const socialCaption=document.createElement('span');socialCaption.className='social-caption';socialCaption.append('product . design eng @');
+  const socialCaption=document.createElement('span');socialCaption.className='social-caption';socialCaption.append('product . design . eng @');
   previewSites.forEach((site,index)=>{
     if(index) socialCaption.append(', hci @');
     const link=document.createElement('a');link.className='welcome-site';link.textContent=site.name;link.href=site.url;link.target='_blank';link.rel='noopener noreferrer';link.style.setProperty('--site-color',index?'#AA21FF':'#FF276F');
