@@ -1070,7 +1070,11 @@
   });
   document.querySelectorAll('[data-cover]').forEach(frame=>{
     const hover=frame.querySelector('.image-hover');
-    if(hover&&!frame.hasAttribute('data-detail-disabled'))hover.src=frame.dataset.cover;
+    if(hover&&!frame.hasAttribute('data-detail-disabled')){
+      const idle=frame.querySelector('.image-unhover');
+      if(idle&&idle.src===hover.src)idle.src=frame.dataset.cover;
+      hover.src=frame.dataset.cover;
+    }
   });
   let detailOpen=false, detailTransitionImage=null, detailTransitionTimer=0;
   const syncDetailCorners=()=>{
@@ -1627,7 +1631,7 @@
       edges.classList.toggle('axis-x',horizontal);
       const viewport=roll.getBoundingClientRect();
       const center=horizontal?viewport.width/2:viewport.height/2;
-      let distance=Infinity,nearest;
+      let distance=Infinity,nearest,indexOnRoll=0;
       const rows=new Set();
       const rects=guideImages.map(image=>image.getBoundingClientRect());
       for(const [index,rect] of rects.entries()){
@@ -1639,13 +1643,16 @@
           if(show){rows.add(row);line.style[horizontal?'left':'top']=y+'px';line.style[horizontal?'top':'left']='0px';}
         });
         const offset=horizontal?rect.left-viewport.left+rect.width/2-center:rect.top-viewport.top+rect.height/2-center;
-        if(Math.abs(offset)<Math.abs(distance)){distance=offset;nearest=rect;}
+        if(Math.abs(offset)<Math.abs(distance)){distance=offset;nearest=rect;indexOnRoll=index;}
       }
       if(!nearest)return;
       register.dataset.axis=horizontal?'x':'y';
-      const travel=Math.max(-28,Math.min(28,56*distance/(horizontal?nearest.width:nearest.height)));
+      if(!step)return;
+      const circumference=step*originals.length;
+      const coordinate=((Math.round(indexOnRoll*step-distance)%circumference)+circumference)%circumference;
+      const travel=56*coordinate/circumference-28;
       register.style.setProperty('--register-travel',travel+'px');
-      register.lastElementChild.textContent=Math.round(distance)+' px';
+      register.lastElementChild.textContent=Math.round(coordinate)+' px';
       register.classList.add('visible');
       edges.classList.add('visible');
       clearTimeout(registerIdle);
