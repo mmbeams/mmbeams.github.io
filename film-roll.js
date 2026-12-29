@@ -41,12 +41,15 @@ function installFilmRoll(photos,labels){
     const curl=turn*turn*(3-2*turn);
     const thickness=24+(leg*.94-24)*curl+Math.min(w,h)*.13*Math.sin(Math.PI*progress)+lift*5*curl;
     room.style.clipPath=`polygon(${w-cut}px 0,100% 0,100% ${cut}px)`;
+    const width=Math.hypot(endX-x,endY-y);
+    const sag=thickness*.09*curl*(1-.35*lift);
+    const leftTip=width*.5*curl+sag;
+    const rightTip=width*(1-.5*curl)+sag;
     Object.assign(fold.style,{
-      left:x+'px',top:y+'px',width:Math.hypot(endX-x,endY-y)+'px',height:thickness+'px',
-      clipPath:`polygon(0 100%,${50*curl}% 0,${100-50*curl}% 0,100% 100%)`,
+      left:x+'px',top:y+'px',width:width+'px',height:thickness+'px',
+      clipPath:`path("M 0 ${thickness} Q ${leftTip*.52+sag} ${thickness*.50+sag*1.6} ${leftTip} ${sag} L ${rightTip} ${sag} Q ${(rightTip+width)*.5+sag*.5} ${thickness*.50+sag} ${width} ${thickness} Z")`,
       opacity:'1'
     });
-    fold.style.setProperty('--curl',curl);
     fold.style.opacity=String(1-.34*curl);
   }
   function liftTip(target){

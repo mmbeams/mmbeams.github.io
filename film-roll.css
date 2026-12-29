@@ -18,7 +18,6 @@ body:has(.film-room[open]) .film-tab{display:none}
 .film-room canvas,.film-flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .film-room canvas:active{cursor:grabbing}
 .film-room .film-peel{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;transform-origin:0 0;transform:rotate(45deg) translateY(-100%);opacity:0;background:repeating-linear-gradient(90deg,transparent 0 6px,#fff9 6px 9px,transparent 9px 13px) left bottom/100% 3px no-repeat,linear-gradient(155deg,#8e908561,#fbfbf0cf 32%,#c4c5b9aa 64%,#96988ca8 86%,#f7f7efdb);border:1px solid #88887c55}
-.film-peel::after{content:"";position:absolute;inset:0;opacity:var(--curl,0);background:conic-gradient(from 148deg at 50% 0%,transparent 0deg,#73766947 31deg,#fffff871 34deg,transparent 65deg)}
 
 .film-flat{display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;padding-inline:15vw;box-sizing:border-box}
 .film-flat figure{flex:0 0 70vw;margin:0;padding:12px;background:#94958b33;box-sizing:border-box;scroll-snap-align:center}
