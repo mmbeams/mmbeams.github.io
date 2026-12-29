@@ -1,7 +1,7 @@
 .film-tab{position:fixed;z-index:48;right:0;top:0;width:138px;height:110px;overflow:visible;background:none;border:0;cursor:pointer;pointer-events:none;transform-origin:100% 0;transform:translate(26px,-46px) perspective(200px) rotateX(65deg);visibility:hidden;transition:transform .85s ease-in-out,visibility 0s .85s}
 .film-tab::before{pointer-events:auto}
 .film-tab::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:polygon(22% 0,100% 0,100% 94%)}
-body:has(.loader.is-done):not(.about-open,.leaving-work):not(:has(.project-detail.is-open,.site-shell[data-roll=about])) .film-tab{transform:none;visibility:visible;transition-delay:0s}
+body:has(.loader.is-done):not(.about-open,.leaving-work):not(:has(.project-detail.is-open)) .film-tab{transform:none;visibility:visible;transition-delay:0s}
 .film-tab::before,.film-peel{background:repeating-linear-gradient(90deg,transparent 0 6px,#fff9 6px 9px,transparent 9px 13px) top/100% 3px no-repeat,linear-gradient(175deg,#b5b2a743,#ffffff94 38%,#77796e42 73%,#ffffff80);border:1px solid #88887c55;box-shadow:0 2px 4px #171a1220}
 .film-tab::before{content:"";position:absolute;top:28px;right:-18px;width:128px;height:24px;transform:rotate(45deg);transition:transform .25s,box-shadow .25s}
 .film-tab:hover::before,.film-tab:focus-visible::before{transform:rotate(41deg) translateY(3px);box-shadow:0 5px 6px #171a123b}

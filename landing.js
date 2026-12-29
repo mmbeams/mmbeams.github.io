@@ -679,7 +679,13 @@
     });
     loader.querySelector('.loader-core').setAttribute('opacity',progress===1?1:0);
   };
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const directProject=entryURL.searchParams.get('project');
+  const opensProject=directProject&&[...document.querySelectorAll('.film-frame:not([data-detail-disabled]) .frame-copy h2')].some(title=>
+    title.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')===directProject);
+  if(opensProject){
+    loader.style.display='none';
+    finishLoading();
+  }else if(matchMedia('(prefers-reduced-motion: reduce)').matches){
     fillPetals(1); placePetals(1);
     setTimeout(finishLoading,250);
   }else{
@@ -963,7 +969,7 @@
   detail.className = 'project-detail';
   detail.hidden = true;
   detail.setAttribute('aria-hidden','true');
-  detail.innerHTML = `<div class="detail-inner"><div class="detail-header"><div class="detail-switcher"><button class="detail-tab is-active" data-view="gallery">SHOW</button><button class="detail-tab" data-view="case">STORY</button></div><h1 class="detail-title"></h1></div><div class="detail-hero"><div class="detail-placeholder"></div></div><div class="detail-content"><div class="detail-meta detail-meta-left"><p class="detail-date"></p><p class="detail-role"></p></div><div class="detail-meta detail-meta-right"><p class="detail-category"></p><p class="detail-team"></p></div><p class="detail-description">Project details and selected work will be added here.</p></div></div>`;
+  detail.innerHTML = `<div class="detail-inner"><div class="detail-header"><div class="detail-switcher"><button class="detail-tab is-active" data-view="gallery">SHOW</button><button class="detail-tab" data-view="case">STORY</button></div><h1 class="detail-title"></h1></div><div class="detail-hero"><div class="detail-placeholder"></div></div><div class="detail-content"><div class="detail-meta detail-meta-left"><p class="detail-date"></p><p class="detail-role"></p></div><div class="detail-meta detail-meta-right"><p class="detail-category"></p><p class="detail-team"></p></div><div class="detail-description">Project details and selected work will be added here.</div></div></div>`;
   document.body.appendChild(detail);
   const detailTitle=detail.querySelector('.detail-title');
   const detailPlaceholder=detail.querySelector('.detail-placeholder');
@@ -980,13 +986,26 @@
   nextFooter.className='detail-next';
   nextFooter.innerHTML='<span class="next-line" aria-hidden="true"></span><button type="button">NEXT</button>';
   detail.appendChild(nextFooter);
-  const productCredit=document.createElement('p');
+  const productCredit=document.createElement('section');
   productCredit.className='product-credit';
   productCredit.hidden=true;
-  const creditLabel=document.createElement('strong');
-  creditLabel.textContent='Product (Design + Eng)';
-  productCredit.append(creditLabel,': Tollison Mao, Joanna Cai, Moira Huang, Catherine Xia, Dora Zhang, Ruochen, DiDi');
-  detailGallery.after(productCredit);
+  productCredit.innerHTML=`<h2>TEAM</h2>
+    <p><strong>Product (Design + Eng)</strong><br>Tollison Mao, Joanna Cai, Moira Huang, Catherine Xia, Dora Zhang, Ruochen, DiDi</p>
+    <p><strong>Design System</strong><br>Tollison Mao, Moira Huang</p>`;
+  const storyIntro=document.createElement('section');
+  storyIntro.className='minimax-intro';
+  storyIntro.hidden=true;
+  storyIntro.innerHTML=`<h2>INTRO｜<span lang="zh">当 AI 做得更多，创作者还需要控制什么？</span><br>As AI Does More, What Should Creators Still Control?</h2>
+    <div class="intro-reading"><div class="intro-prose">
+    <p>Early on, we built tools for the things the model couldn’t quite get right. If a character’s pose was off, you could adjust it in the director’s workspace. If part of a generated video didn’t work, you could change it in the editor.</p>
+    <p>As the model and the agent improved, a reference image and a clear description were often enough. Things that used to mean opening a tool and tweaking its settings could happen in a conversation.</p>
+    <p>For a while, that was hard to take. I’d put real care into an interface, only to find a few weeks later that we could simplify it or even remove it. I turned my attention to the agent’s workflow, looking for better ways to organize the creative process. I thought that work might last a little longer.</p>
+    <p>Soon the model was doing more of the planning, too. It could find its own way through tasks we’d once had to lay out step by step. With both the tools and the workflows changing, I started asking myself what I wanted to preserve in the first place.</p>
+    <p>For a creator, getting a result is rarely the end of the job. A character might not fit the brief. A camera angle might stray from the storyboard. Or there might be nothing obviously wrong with a shot, and it still isn’t the shot they had in mind. They need a way to point to what feels off and have that feedback shape the next take.</p>
+    <p>What I’ve come to care about most is whether creators can choose when to step in. They should be able to hand work over to the agent with confidence and still take control wherever they have something specific in mind. How much interface or hands-on work that takes can change as the models get better.</p></div></div>`;
+  const reading=storyIntro.querySelector('.intro-reading');
+  const prose=storyIntro.querySelector('.intro-prose');
+  detailGallery.after(storyIntro,productCredit);
   nextFooter.querySelector('button').addEventListener('click',event=>{
     event.stopPropagation();
     const projects=[...document.querySelectorAll('.film-track[data-roll="work"] .film-frame:not([data-detail-disabled])')].sort((a,b)=>Number(a.dataset.rollOrder)-Number(b.dataset.rollOrder));
@@ -1012,7 +1031,13 @@
   passwordGate.className='case-password';
   passwordGate.hidden=true;
   passwordGate.innerHTML=`<div class="password-panel"><div id="password-label">Password</div><div class="password-entry" role="group" aria-labelledby="password-label">${Array.from({length:4},(_,i)=>`<input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off" required aria-label="Password digit ${i+1}" aria-describedby="password-error">`).join('')}</div><button type="submit">Enter</button><p id="password-error" role="status"></p></div>`;
-  detail.querySelector('.detail-inner').appendChild(passwordGate);
+  productCredit.before(passwordGate);
+  const gateObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)passwordGate.classList.remove('boxes-visible');
+      else if(entry.intersectionRatio>=.75)passwordGate.classList.add('boxes-visible');
+    }
+  },{root:detail,rootMargin:"-12% 0px",threshold:[0,.75]});
   const storyGuides=document.createElement('div');
   storyGuides.className='story-guides';storyGuides.setAttribute('aria-hidden','true');
   passwordGate.querySelector('.password-entry').prepend(storyGuides);
@@ -1064,7 +1089,11 @@
   });
   passwordGate.addEventListener('submit',event=>{
     event.preventDefault();
-    if(passwordInputs.map(input=>input.value).join('')==='1118') setPasswordGate(false);
+    if(passwordInputs.map(input=>input.value).join('')==='1118'){
+      setPasswordGate(false);
+      reading.classList.remove('needs-password');
+      prose.inert=false;
+    }
     else {
       passwordError.textContent='Incorrect password';
       passwordInputs.forEach(input=>{input.setAttribute('aria-invalid','true');input.value='';});
@@ -1174,18 +1203,37 @@
     detail.querySelectorAll('.detail-tab').forEach(tab=>tab.classList.toggle('is-active',tab.dataset.view==='gallery'));
     const isMiniMax=frame.dataset.projectSlug==='minimax-design';
     productCredit.hidden=!isMiniMax;
-    detailDescription.textContent=isMiniMax?'As a founding member of MiniMax Design, I helped build the product from 0 to 1. I led the design of how canvas-based workflows interact with AI agents and expanded the agents’ video-editing capabilities.':frame.dataset.subtitle ? `"${frame.dataset.subtitle}"` : '';
+    storyIntro.hidden=!isMiniMax;
+    if(isMiniMax)reading.append(passwordGate);
+    else productCredit.before(passwordGate);
+    reading.classList.toggle('needs-password',isMiniMax);
+    prose.inert=isMiniMax;
+    gateObserver.disconnect();
+    passwordGate.classList.toggle('inline-password',isMiniMax);
+    passwordGate.classList.remove('boxes-visible');
+    passwordGate.hidden=!isMiniMax;
+    if(isMiniMax)gateObserver.observe(passwordGate.querySelector('.password-entry'));
+    detailDescription.textContent=isMiniMax?`MiniMax Design is a creative tool that brings AI agents and a visual canvas together.
+
+I helped shape how the product would work from the start. I later led the design of the canvas plugins and how they work with the agent. The interface changed a lot over those first few months. Some features were essential when we built them. As the model got better at handling those tasks on its own, we could simplify the interface. We’d planned to build out other features, too, but once we had a clearer sense of who we were building for, we decided to hold off.
+
+This is the story of those changes and a question I kept coming back to along the way:
+as AI takes on more of the work, what do creators still need control over?`:frame.dataset.subtitle ? `"${frame.dataset.subtitle}"` : '';
     if(isMiniMax){
-      for(const note of [
-        '[V0.1.0] Framework Define + Design System Skill.',
-        '[V2.0.0] Agent & Canvas Interaction + Canvas Tools & Plugin.',
-        '[V4.0.0] Video Editing Skill & Benchmark + Canvas Tools & Plugin Iteration.'
-      ]){
-        const line=document.createElement('span');
-        line.className='version-note';
-        line.textContent=note;
-        detailDescription.append(line);
+      const heading=document.createElement('h2');
+      heading.className='gallery-heading';
+      heading.innerHTML='GALLERY｜<span lang="zh">不断变化的创作空间</span><br>The Evolving Creative Workspace';
+      const body=document.createElement('div');
+      body.className='intro-prose';
+      for(const paragraph of detailDescription.textContent.split('\n\n')){
+        const line=document.createElement('p');
+        paragraph.split('\n').forEach((text,index)=>{
+          if(index)line.append(document.createElement('br'));
+          line.append(text);
+        });
+        body.append(line);
       }
+      detailDescription.replaceChildren(heading,body);
     }
     detailDate.textContent=frame.dataset.date || '';
     detailRole.textContent=frame.dataset.role || '';
@@ -1206,7 +1254,12 @@
     };
     const retireMarks=async()=>{
       marks.classList.add('is-leaving');
+      const finishOnScroll=()=>{
+        marks.getAnimations({subtree:true}).forEach(animation=>animation.finish());
+      };
+      detail.addEventListener('scroll',finishOnScroll,{once:true});
       await Promise.allSettled(marks.getAnimations({subtree:true}).map(a=>a.finished));
+      detail.removeEventListener('scroll',finishOnScroll);
       if(!marks.isConnected)return;
       detail.dataset.stage='copy';
       marks.remove();
@@ -1252,6 +1305,19 @@
       {transform:'translate(0,0) scale(1)',clipPath:'inset(0 0px)'}
     ],timing);
     let coverFrame;
+    const finishCoverOnScroll=()=>{
+      if(!detail.scrollTop||detailTransitionImage!==transitionImage)return;
+      cancelAnimationFrame(coverFrame);
+      marks.remove();
+      delete detail.dataset.stage;
+      animation.cancel();
+      clearDetailTransition();
+    };
+    detail.addEventListener('scroll',finishCoverOnScroll,{passive:true});
+    animation.finished.then(
+      ()=>detail.removeEventListener('scroll',finishCoverOnScroll),
+      ()=>detail.removeEventListener('scroll',finishCoverOnScroll)
+    );
     const followCover=()=>{
       if(!marks.isConnected)return;
       if(!detailOpen||detailTransitionImage!==transitionImage){marks.remove();return;}
@@ -1280,6 +1346,14 @@
     },()=>{});
   };
   detail.querySelectorAll('.detail-tab').forEach(tab=>tab.addEventListener('click',()=>{
+    if(currentProject?.dataset.projectSlug==='minimax-design'){
+      const story=tab.dataset.view==='case';
+
+      const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+      if(story)storyIntro.scrollIntoView({block:'start',behavior});
+      else detail.scrollTo({top:0,behavior});
+      return;
+    }
     if(tab.dataset.view==='case'&&currentProject?.dataset.caseStudyUrl){
       window.open(currentProject.dataset.caseStudyUrl,'_blank','noopener,noreferrer');
       return;
