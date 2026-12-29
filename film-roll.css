@@ -1,0 +1,17 @@
+.film-tab{position:fixed;z-index:48;right:0;top:0;width:80px;height:66px;overflow:visible;background:none;border:0;cursor:pointer;pointer-events:none;transform-origin:100% 0;transform:translate(26px,-46px) perspective(200px) rotateX(65deg);visibility:hidden;transition:transform .85s ease-in-out,visibility 0s .85s}
+.film-tab::before{pointer-events:auto}
+body:has(.loader.is-done):not(.about-open,.leaving-work):not(:has(.project-detail.is-open,.site-shell[data-roll=about])) .film-tab{transform:none;visibility:visible;transition-delay:0s}
+.film-tab::before,.film-peel{background:repeating-linear-gradient(90deg,transparent 0 6px,#fff9 6px 9px,transparent 9px 13px) top/100% 3px no-repeat,linear-gradient(175deg,#b5b2a743,#ffffff94 38%,#77796e42 73%,#ffffff80);border:1px solid #88887c55;box-shadow:0 2px 4px #171a1220}
+.film-tab::before{content:"";position:absolute;top:12px;right:-10px;width:66px;height:13px;transform:rotate(45deg);transition:transform .25s,box-shadow .25s}
+.film-tab:hover::before,.film-tab:focus-visible::before{transform:rotate(41deg) translateY(3px);box-shadow:0 5px 6px #171a123b}
+@media(prefers-reduced-motion:reduce){.film-tab,.film-tab::before{transition:none}}
+.film-room{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;z-index:9;background:var(--paper);color:var(--ink);font:400 13px/1.4 Outfit,sans-serif;cursor:auto}
+.film-room canvas,.film-flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.film-room canvas:active{cursor:grabbing}
+.film-room .film-peel{position:absolute;z-index:2;pointer-events:none;right:-60px;top:-10px;width:160px;height:28px;transform:rotate(45deg);opacity:0}
+.film-flat{display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;padding-inline:15vw;box-sizing:border-box}
+.film-flat figure{flex:0 0 70vw;margin:0;padding:12px;background:#94958b33;box-sizing:border-box;scroll-snap-align:center}
+.film-flat img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.film-flat figcaption{margin-top:4px;font:400 var(--subtitle-size)/1.4 Outfit,sans-serif}
+.film-room canvas:focus:not(:focus-visible){outline:none}
+.film-room [hidden]{display:none}

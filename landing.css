@@ -206,6 +206,12 @@ body:has(.loader:not(.is-done)) > .rail{visibility:hidden}
 .detail-next:not(.is-revealed) .next-line{transform:scaleX(0)}
 .detail-next.is-revealed .next-line{transform:scaleX(1);transition:transform .7s cubic-bezier(.22,.75,.25,1)}
 .project-detail.is-locked .detail-next{display:none}
+.detail-inner:has(.product-credit:not([hidden])){--credit-next-gap:calc(120 * var(--unit));padding-bottom:var(--credit-next-gap)}
+@media(max-width:767px){.detail-inner:has(.product-credit:not([hidden])){--credit-next-gap:40px}}
+.product-credit{margin:calc(var(--credit-next-gap) / 2) 0 0}
+.detail-meta p,.product-credit,.detail-description .version-note{font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em}
+@media(max-width:767px){.detail-meta p,.product-credit,.detail-description .version-note{line-height:1.3}}
+.project-detail.is-locked .product-credit{display:none}
 @media(max-width:767px){.detail-next{padding-bottom:48px}}
 
 .personal-caption .personal-notes{color:inherit;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;cursor:pointer}

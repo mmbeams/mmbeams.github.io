@@ -985,6 +985,13 @@
   nextFooter.className='detail-next';
   nextFooter.innerHTML='<span class="next-line" aria-hidden="true"></span><button type="button">NEXT</button>';
   detail.appendChild(nextFooter);
+  const productCredit=document.createElement('p');
+  productCredit.className='product-credit';
+  productCredit.hidden=true;
+  const creditLabel=document.createElement('strong');
+  creditLabel.textContent='Product (Design + Eng):';
+  productCredit.append(creditLabel,' Tollison Mao, Joanna Cai, Moira Huang, Catherine Xia, Dora Zhang, Ruochen, DiDi');
+  detailGallery.after(productCredit);
   nextFooter.querySelector('button').addEventListener('click',event=>{
     event.stopPropagation();
     const projects=[...document.querySelectorAll('.film-track[data-roll="work"] .film-frame:not([data-detail-disabled])')].sort((a,b)=>Number(a.dataset.rollOrder)-Number(b.dataset.rollOrder));
@@ -1171,6 +1178,7 @@
     });
     detail.querySelectorAll('.detail-tab').forEach(tab=>tab.classList.toggle('is-active',tab.dataset.view==='gallery'));
     const isMiniMax=frame.dataset.projectSlug==='minimax-design';
+    productCredit.hidden=!isMiniMax;
     detailDescription.textContent=isMiniMax?'As a founding member of MiniMax Design, I helped build the product from 0 to 1. I led the design of how canvas-based workflows interact with AI agents and expanded the agents’ video-editing capabilities.':frame.dataset.subtitle ? `"${frame.dataset.subtitle}"` : '';
     if(isMiniMax){
       for(const note of [
@@ -1574,6 +1582,7 @@
         frame.classList.add('is-selected');
         if(reduced.matches){openProject(frame);return;}
         leavingWork=true;
+        document.body.classList.add('leaving-work');
         cancelAnimationFrame(animation);cancelAnimationFrame(glide);clearTimeout(timer);
         snapping=false;gliding=false;
         const timing={duration:420,easing:'cubic-bezier(.42,0,.2,1)',fill:'both'};
@@ -1606,7 +1615,7 @@
           await Promise.allSettled(motions.map(motion=>motion.finished));
           if(shell.dataset.roll==='work'&&!detailOpen&&!openingActive)openProject(frame);
         }finally{
-          motions.forEach(motion=>motion.cancel());leavingWork=false;
+          motions.forEach(motion=>motion.cancel());leavingWork=false;document.body.classList.remove('leaving-work');
         }
       }
     });
@@ -2078,4 +2087,5 @@
   };
   window.addEventListener('popstate',restoreRoute);
   restoreRoute();
+  installFilmRoll(deckPhotos[1],filmLabels);
 })();
