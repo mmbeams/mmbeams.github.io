@@ -209,6 +209,7 @@ body:has(.loader:not(.is-done)) > .rail{visibility:hidden}
 .detail-inner:has(.product-credit:not([hidden])){--credit-next-gap:calc(120 * var(--unit));padding-bottom:var(--credit-next-gap)}
 @media(max-width:767px){.detail-inner:has(.product-credit:not([hidden])){--credit-next-gap:40px}}
 .product-credit{margin:calc(var(--credit-next-gap) / 2) 0 0}
+.product-credit strong{font:inherit;font-weight:500;font-synthesis:none}
 .detail-meta p,.product-credit,.detail-description .version-note{font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em}
 @media(max-width:767px){.detail-meta p,.product-credit,.detail-description .version-note{line-height:1.3}}
 .project-detail.is-locked .product-credit{display:none}
@@ -753,7 +754,6 @@ body[data-opening-page="about"][data-opening="text"] .personal-window>img:not(.e
 /* Compact navigation spacing, keeping the logo first. */
 .rail{gap:6px}
 .rail .rail-button{width:20px;min-width:20px}
-.rail .rail-button[data-roll="film"]{order:3}
 @media(max-width:767px){.rail{gap:4px}.rail .rail-button{width:18px;min-width:18px}}
 
 /* Life and Film each show only their own centered roll. */

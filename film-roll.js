@@ -27,12 +27,32 @@ function installFilmRoll(photos,labels){
       flat.append(frame);
     });
   }
+  const back=document.createElement('button');
+  back.className='film-back';back.hidden=true;back.setAttribute('aria-label','Return to homepage');document.body.append(back);
+  const fold=room.querySelector('.film-peel');
+  let progress=0,revision=0;
   function transition(out){
-    const full='polygon(0% -100%,200% 100%,0% 100%,-100% 0%)';
-    const corner='polygon(100% 0%,100% 0%,100% 0%,100% 0%)';
-    const timing={duration:reduced.matches?0:820,easing:'cubic-bezier(.55,.02,.17,1)',direction:out?'reverse':'normal'};
-    room.querySelector('.film-peel').animate([{opacity:1,transform:'rotate(45deg)'},{opacity:.85,offset:.35},{opacity:0,transform:'translate(-55vw,55vh) rotate(60deg) rotateX(78deg)'}],timing);
-    return room.animate([{clipPath:corner},{clipPath:full}],timing).finished;
+    const token=++revision,start=performance.now(),from=progress,to=out?0:1;
+    back.hidden=true;
+    return new Promise(resolve=>{
+      function paint(now){
+        if(token!==revision||!room.open){resolve(false);return}
+        const t=reduced.matches?1:Math.min(1,(now-start)/(1100*Math.max(.01,Math.abs(to-from))));
+        progress=from+(to-from)*t*t*(3-2*t);
+        const w=room.clientWidth,h=room.clientHeight;
+        const cut=46+(w+h-70)*progress;
+        // The crease intersects x-y=w-cut. Clip both ends to the viewport:
+        // top/right initially, bottom/left as the sheet finishes unfolding.
+        const x=Math.max(0,w-cut),y=Math.max(0,cut-w);
+        const endY=Math.min(h,cut),endX=w-cut+endY;
+        const thickness=12+Math.min(w,h)*.13*Math.sin(Math.PI*progress);
+        room.style.clipPath=`polygon(${w-cut}px 0,100% 0,100% ${cut}px)`;
+        Object.assign(fold.style,{left:(x-2)+'px',top:(y-2)+'px',width:(Math.hypot(endX-x,endY-y)+4)+'px',height:thickness+'px',opacity:'1',transform:'rotate(45deg) translateY(-100%)'});
+        if(t<1)requestAnimationFrame(paint);
+        else{fold.style.opacity='0';if(!out){room.style.clipPath='';back.hidden=false}resolve(true)}
+      }
+      paint(start);
+    });
   }
   tab.onclick=()=>{
     if(document.body.hasAttribute('data-opening')||!document.querySelector('.loader').classList.contains('is-done'))return;
@@ -41,7 +61,9 @@ function installFilmRoll(photos,labels){
     if(scene&&flat.hidden)scene.draw();
     transition(false);(flat.hidden?canvas:flat).focus({preventScroll:true});
   };
-  async function close(){if(closing)return;closing=true;await transition(true);room.close();closing=false;tab.setAttribute('aria-label','Open film roll');tab.focus({preventScroll:true})}
+  async function close(){if(closing)return;closing=true;const done=await transition(true);closing=false;if(!done)return;room.close();tab.setAttribute('aria-label','Open film roll');tab.focus({preventScroll:true})}
+  back.onclick=close;
+  room.addEventListener('close',()=>{revision++;back.hidden=true;progress=0;room.style.clipPath=''});
   document.addEventListener('keydown',e=>{if(room.open&&e.key==='Escape')close()});
   document.querySelectorAll('.rail-button,.layout-controls button').forEach(button=>button.addEventListener('click',()=>{if(room.open){room.close();tab.setAttribute('aria-label','Open film roll')}}));
   room.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}};

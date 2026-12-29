@@ -414,7 +414,7 @@
           navDistance=distance;navLabel=true;
           label=control.classList.contains('theme-toggle')
             ? (document.documentElement.dataset.theme==='dark'?'WHITE':'BLACK')
-            : (control.dataset.roll==='film'?'FILM':control.dataset.roll==='work'?'WORK':'LIFE');
+            : (control.dataset.roll==='work'?'WORK':'LIFE');
         }
       });
     }
@@ -462,7 +462,6 @@
   };
   let entryRevision=0,cancelEntry=()=>{};
   const runOpening=async(collection='work')=>{
-    if(collection==='film') collection='about';
     cancelEntry();
     const revision=++entryRevision;
     openingActive=true;document.body.dataset.opening='text';document.body.dataset.openingPage=collection;
@@ -989,8 +988,8 @@
   productCredit.className='product-credit';
   productCredit.hidden=true;
   const creditLabel=document.createElement('strong');
-  creditLabel.textContent='Product (Design + Eng):';
-  productCredit.append(creditLabel,' Tollison Mao, Joanna Cai, Moira Huang, Catherine Xia, Dora Zhang, Ruochen, DiDi');
+  creditLabel.textContent='Product (Design + Eng)';
+  productCredit.append(creditLabel,': Tollison Mao, Joanna Cai, Moira Huang, Catherine Xia, Dora Zhang, Ruochen, DiDi');
   detailGallery.after(productCredit);
   nextFooter.querySelector('button').addEventListener('click',event=>{
     event.stopPropagation();
@@ -1302,8 +1301,8 @@
   const personalAxis=()=>personalHorizontal?'scrollLeft':'scrollTop';
   const personalWindow=document.createElement('div');personalWindow.className='personal-window';
   personalWindow.tabIndex=0;personalWindow.setAttribute('role','region');personalWindow.setAttribute('aria-label','Personal photos — scroll to browse');
-  let photos=['images/web/1-dd6e3f2a93.webp','images/web/2-efc2f15829.webp','images/web/3-bfde23db67.webp','images/web/4-8346d46492.webp','images/web/5-9293756451.webp','images/web/6-34cc87583b.webp'];
-  const deckPhotos=[photos,['images/web/1-e2fd739441.webp', 'images/web/2-2e9decbd9b.webp', 'images/web/3-2afffd34f0.webp', 'images/web/4-048d323889.webp', 'images/web/5-d6e31b9e7e.webp', 'images/web/6-d01cc1402d.webp', 'images/web/7-d5fc748b9e.webp', 'images/web/8-90a800d978.webp', 'images/web/9-3e1a9a94f2.webp', 'images/web/10-60b93667c1.webp', 'images/web/11-bd8f9de62b.webp', 'images/web/12-cb1819ac56.webp', 'images/web/13-1718b4c1ba.webp']];
+  const photos=['images/web/1-dd6e3f2a93.webp','images/web/2-efc2f15829.webp','images/web/3-bfde23db67.webp','images/web/4-8346d46492.webp','images/web/5-9293756451.webp','images/web/6-34cc87583b.webp'];
+  const filmPhotos=['images/web/1-e2fd739441.webp', 'images/web/2-2e9decbd9b.webp', 'images/web/3-2afffd34f0.webp', 'images/web/4-048d323889.webp', 'images/web/5-d6e31b9e7e.webp', 'images/web/6-d01cc1402d.webp', 'images/web/7-d5fc748b9e.webp', 'images/web/8-90a800d978.webp', 'images/web/9-3e1a9a94f2.webp', 'images/web/10-60b93667c1.webp', 'images/web/11-bd8f9de62b.webp', 'images/web/12-cb1819ac56.webp', 'images/web/13-1718b4c1ba.webp'];
   const renderPersonalPhotos=()=>{
     personalWindow.replaceChildren();
   for(let cycle=0;cycle<3;cycle++) photos.forEach((src,index)=>{
@@ -1385,27 +1384,22 @@
   };
   new MutationObserver(syncRecordPlayback).observe(music,{attributes:true,attributeFilter:['aria-pressed']});
   new MutationObserver(()=>{if(personalContent.dataset.deck==='3') spinRecord();}).observe(personalContent,{attributes:true,attributeFilter:['data-deck']});
-  let activeDeck=0,deckTransition=0,deckRaf=0;
-  const deckPositions=[0,0,0,0];
   const personalPhotoMeta=document.createElement('p');personalPhotoMeta.className='personal-photo-meta';personalPhotoMeta.setAttribute('aria-live','polite');
   personalStage.appendChild(personalPhotoMeta);
   const personalNote=document.createElement('p');personalNote.className='personal-photo-note';personalNote.setAttribute('aria-live','polite');personalStage.appendChild(personalNote);
   const photoNotes=['my fav one','me graduate!','i love delores park :)','hackathon is fun. sometimes','ny winter, home, and my product','i love chelsea :)'];
   const photoLabels=['SF 01/24','NY 05/26','SF 02/26','SF 02/26','NY 01/26','NY 03/26'];
-  const filmNotes=['','i love go out on a boat!','forgot where it is','','','tokyo is yammy','','',''];
   const filmLabels=['miami 03/26','miami 03/26','','hawaii 03/25','hawaii 03/35','tokyo 05/25','tokyo 05/25','fujisawa 07/24','alaska 01/23'];
   let personalStep=0,personalMetaIndex=-1,personalMetaRevision=0;
   const personalMetaAnimations=[];
   const syncPersonalMeta=()=>{
-    if(activeDeck>1) return;
-    deckStages[activeDeck].append(personalPhotoMeta,personalNote);
     const index=personalStep?((Math.round(personalWindow[personalAxis()]/personalStep)%photos.length)+photos.length)%photos.length:0;
     if(index===personalMetaIndex) return;
     const direction=personalMetaIndex<0?1:((index-personalMetaIndex+photos.length)%photos.length<=photos.length/2?1:-1);
     personalMetaIndex=index;
     const revision=++personalMetaRevision;
     personalMetaAnimations.splice(0).forEach(animation=>animation.cancel());
-    [[personalPhotoMeta,(activeDeck===0?photoLabels:filmLabels)[index]||''],[personalNote,(activeDeck===0?photoNotes:filmNotes)[index]||'']].forEach(([label,text])=>{
+    [[personalPhotoMeta,photoLabels[index]||''],[personalNote,photoNotes[index]||'']].forEach(([label,text])=>{
     const previous=label.dataset.text||'';
     label.classList.remove('is-reeling');
     label.textContent=text;label.dataset.text=text;
@@ -1444,22 +1438,21 @@
   bindFilmSound(personalWindow,()=>personalWindow[personalAxis()],()=>shell.dataset.roll==='about');
   syncPersonalMeta();
   const spacePersonalStrip=()=>{
-    const frame=deckStages[activeDeck].getBoundingClientRect();
-    const inset=personalHorizontal&&activeDeck===0?frame.width*374/1106:0;
+    const frame=personalStage.getBoundingClientRect();
+    const inset=personalHorizontal?frame.width*374/1106:0;
     const position=personalStep?personalWindow[personalAxis()]/personalStep:0;
     [...personalWindow.children].forEach((img,index)=>{
       img.style.translate=`${-inset*Math.max(0,Math.min(1,position-index))}px 0px`;
     });
   };
   const measurePersonal=()=>{
-    if(activeDeck>=2) return;
-    const frame=deckStages[activeDeck].getBoundingClientRect();
+    const frame=personalStage.getBoundingClientRect();
     if(!frame.width||!frame.height) return;
     const oldStep=personalStep;
     const photoHeight=frame.width*1072/1106;
     const openingTop=frame.top+frame.width*16/1106;
-    const photoLeft=frame.left+frame.width*(activeDeck===1?18:374)/1106;
-    const photoWidth=frame.width*(activeDeck===1?1072:714)/1106;
+    const photoLeft=frame.left+frame.width*374/1106;
+    const photoWidth=frame.width*714/1106;
     const position=oldStep?personalWindow[personalAxis()]/oldStep:photos.length;
     personalWindow.style.left=personalHorizontal?'0px':photoLeft+'px';
     personalWindow.style.top=personalHorizontal?openingTop+'px':'0px';
@@ -1525,28 +1518,12 @@
   for(const event of ['touchend','touchcancel']) personalWindow.addEventListener(event,()=>{personalTouch=false;clearTimeout(personalTimer);personalTimer=setTimeout(settlePersonal,180);},{passive:true});
   // Route page-wide wheel input to the personal film strip exactly once.
   document.addEventListener('wheel',event=>{
-    if(shell.dataset.roll!=='about'||activeDeck>=2||detailOpen||event.ctrlKey||event.target.closest('.music-panel,.world-clock')) return;
+    if(shell.dataset.roll!=='about'||detailOpen||event.ctrlKey||event.target.closest('.music-panel,.world-clock')) return;
     event.preventDefault();
     cancelAnimationFrame(personalAnimation);personalSnapping=false;
     clearTimeout(personalTimer);
     personalWindow.scrollBy({[personalHorizontal?'left':'top']:(personalHorizontal&&Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?personalWindow.clientHeight:1),behavior:'instant'});
   },{passive:false});
-  const selectDeck=index=>{
-    if(index===activeDeck) return;
-    deckPositions[activeDeck]=personalStep?personalWindow[personalAxis()]/personalStep:photos.length;
-    cancelAnimationFrame(personalAnimation);clearTimeout(personalTimer);personalSnapping=true;
-    cancelAnimationFrame(deckRaf);clearTimeout(deckTransition);
-    personalMetaIndex=-1;
-    activeDeck=index;personalContent.dataset.deck=String(index);personalContent.classList.remove('deck-expanded');
-    if(index<2){photos=deckPhotos[index];renderPersonalPhotos();}
-    personalWindow.hidden=index>=2;
-    recordPlayer.inert=index!==3;
-    deckButtons.forEach((button,i)=>{button.disabled=i===index;button.setAttribute('aria-pressed',String(i===index));});
-    personalStep=0;
-    measurePersonal();
-    personalSnapping=false;
-    syncPersonalMeta();
-  };
   deckButtons.forEach(button=>{button.disabled=true;button.hidden=true;});
   new ResizeObserver(measurePersonal).observe(personalStage);
   window.addEventListener('resize',measurePersonal);
@@ -2055,15 +2032,13 @@
     if(detailOpen) closeProject(false);
     collapseNav();
     buttons.forEach(item=>{const active=item.dataset.roll===collection;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
-    const view=collection==='film'?'about':collection;
-    shell.dataset.roll=view;
-    if(view==='about') selectDeck(collection==='film'?1:0);
-    const target=document.querySelector(`.film-track[data-roll="${view}"]`);
+    shell.dataset.roll=collection;
+    const target=document.querySelector(`.film-track[data-roll="${collection}"]`);
     target.hidden=false;controllers.get(target)();
     document.title='moira huang.';
     if(updateURL){
       const url=new URL(location.href);url.searchParams.delete('project');
-      if(collection==='film') url.searchParams.set('page','film');else if(collection==='about') url.searchParams.set('page','personal');else url.searchParams.delete('page');
+      if(collection==='about') url.searchParams.set('page','personal');else url.searchParams.delete('page');
       if(url.href!==location.href) history.pushState(null,'',url);
     }
   };
@@ -2083,9 +2058,16 @@
       shell.dataset.roll='work';
       buttons.forEach(button=>{const active=button.dataset.roll==='work';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       openProject(frame,true,false);
-    }else selectCollection(({personal:'about',film:'film'}[new URL(location.href).searchParams.get('page')]||'work'),false);
+    }else{
+      const url=new URL(location.href);
+      if(url.searchParams.get('page')==='film'){
+        url.searchParams.delete('page');
+        history.replaceState(history.state,'',url);
+      }
+      selectCollection(url.searchParams.get('page')==='personal'?'about':'work',false);
+    }
   };
   window.addEventListener('popstate',restoreRoute);
   restoreRoute();
-  installFilmRoll(deckPhotos[1],filmLabels);
+  installFilmRoll(filmPhotos,filmLabels);
 })();
