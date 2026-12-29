@@ -1,4 +1,4 @@
-function installFilmRoll(photos,labels){
+function installFilmRoll(photos,labels,playTick){
   const tab=document.querySelector('.film-tab');
   const room=document.createElement('dialog');
   room.className='film-room';room.setAttribute('aria-label','Film roll');
@@ -7,15 +7,30 @@ function installFilmRoll(photos,labels){
   const canvas=room.querySelector('canvas'),flat=room.querySelector('.film-flat');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let raf=0,scene,closing=false,lastTime=0;
+  let ready=false,travel=0,lastTick=0;
+  function trackTravel(amount){
+    if(!ready)return;
+    travel+=Math.abs(amount);
+    const now=performance.now();
+    if(travel>=.13&&now-lastTick>=70){travel=0;lastTick=now;playTick()}
+  }
+  let flatPosition=0;
+  flat.addEventListener('scroll',()=>{
+    trackTravel((flat.scrollLeft-flatPosition)/Math.max(1,flat.clientWidth));
+    flatPosition=flat.scrollLeft;
+  },{passive:true});
   function tick(now){
     raf=0;if(!room.open||flat.hidden===false)return;
     const dt=Math.min(.04,(now-lastTime)/1000);lastTime=now;
+    const before=scene.position();
     const moving=scene.step(dt);
+    trackTravel(scene.position()-before);
     scene.draw();
     if(moving)wake();
   }
   function wake(){if(room.open&&!raf&&scene&&flat.hidden)raf=requestAnimationFrame(tick)}
   function move(amount){
+    if(!ready)return;
     if(!flat.hidden){flat.scrollBy({left:amount*flat.children[0].offsetWidth,behavior:reduced.matches?'instant':'smooth'});return}
     scene.advance(amount);wake();
   }
@@ -89,16 +104,22 @@ function installFilmRoll(photos,labels){
     if(room.open){close();return}room.show();tab.setAttribute('aria-label','Close film roll');
     if(!scene&&flat.hidden){try{if(reduced.matches)fallback();else scene=createFilmRenderer(canvas,photos,labels,wake)}catch{fallback()}}
     if(scene&&flat.hidden)scene.draw();
-    transition(false);(flat.hidden?canvas:flat).focus({preventScroll:true});
+    ready=false;travel=0;
+    const surface=flat.hidden?canvas:flat;
+    surface.inert=true;
+    transition(false).then(opened=>{
+      if(opened&&room.open&&!closing){ready=true;surface.inert=false;surface.focus({preventScroll:true})}
+    },()=>{});
+
   };
-  async function close(){if(closing)return;closing=true;const done=await transition(true);closing=false;if(!done)return;room.close();tab.setAttribute('aria-label','Open film roll');tab.focus({preventScroll:true})}
+  async function close(){if(closing)return;ready=false;closing=true;const done=await transition(true);closing=false;if(!done)return;room.close();tab.setAttribute('aria-label','Open film roll');tab.focus({preventScroll:true})}
   back.onclick=close;
-  room.addEventListener('close',()=>{revision++;cancelAnimationFrame(liftAnimation);back.hidden=true;progress=0;lift=0;room.style.clipPath=''});
+  room.addEventListener('close',()=>{ready=false;revision++;cancelAnimationFrame(liftAnimation);back.hidden=true;progress=0;lift=0;room.style.clipPath=''});
   document.addEventListener('keydown',e=>{if(room.open&&e.key==='Escape')close()});
   document.querySelectorAll('.rail-button,.layout-controls button').forEach(button=>button.addEventListener('click',()=>{if(room.open){room.close();tab.setAttribute('aria-label','Open film roll')}}));
   room.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}};
   room.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();move(Math.max(-2,Math.min(2,(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:1)/330)))},{passive:false});
-  function steer(e){if(scene){scene.aim(e.clientX,e.clientY);wake()}}
+  function steer(e){if(ready&&scene){scene.aim(e.clientX,e.clientY);wake()}}
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);steer(e)};
   canvas.onpointermove=steer;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});
@@ -266,7 +287,7 @@ function createFilmRenderer(canvas,photos,labels,wake){
     gl.drawArrays(gl.TRIANGLES,6,vertices.length/7-6);
     return Math.floor(distance/pitch);
   }
-  return {step,draw,advance(amount){
+  return {step,draw,position:()=>distance,advance(amount){
     if(Math.abs(wheel)<.002)wheelAngle=Math.atan2(z/.77,x/(canvas.clientWidth/canvas.clientHeight*.69));
     wheel+=amount*.8;
   },aim(px,py){

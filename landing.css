@@ -917,6 +917,7 @@ body:has(.project-detail.is-open) .layout-controls{display:none}
 .minimax-intro{margin-top:var(--credit-next-gap);scroll-margin-top:2rem}
 .project-detail :is(.gallery-heading,.minimax-intro h2){font-family:"Libre Baskerville",serif;font-size:var(--title-size);font-weight:700;letter-spacing:-.07em;margin:0 0 .75em;line-height:1.18}
 :is(.gallery-heading,.minimax-intro h2) [lang="zh"]{font-size:calc(1em + 2px)}
+.minimax-intro h2 [lang="en"]{font-size:var(--title-size)}
 .product-credit h2{letter-spacing:-.04em;margin:0 0 1em;font:500 var(--subtitle-size)/1.5 Outfit,sans-serif}
 .intro-prose{max-width:68ch;font:400 var(--subtitle-size)/1.55 Outfit,sans-serif}
 .intro-prose p{margin:0}

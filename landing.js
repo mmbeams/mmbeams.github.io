@@ -57,6 +57,15 @@
   document.addEventListener('keydown',unlockFilmAudio,{passive:true});
   document.addEventListener('wheel',filmInput,{passive:true,capture:true});
   document.addEventListener('touchmove',filmInput,{passive:true,capture:true});
+  const playFilmTick=(level,cutoff)=>{
+    if(filmAudio?.state!=='running')return;
+    const source=filmAudio.createBufferSource(),filter=filmAudio.createBiquadFilter(),gain=filmAudio.createGain();
+    source.buffer=filmNoise;source.playbackRate.value=.96+Math.random()*.08;
+    filter.type='lowpass';filter.frequency.value=cutoff;filter.Q.value=.5;
+    gain.gain.value=level;
+    source.connect(filter);filter.connect(gain);gain.connect(filmAudio.destination);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start();
+  };
   const bindFilmSound=(element,getPosition,isActive)=>{
     let previous=getPosition(),travel=0;
     element.addEventListener('scroll',()=>{
@@ -67,12 +76,7 @@
       const soundStep=12;
       if(travel<soundStep||now-filmLastClick<38||filmAudio?.state!=='running') return;
       travel=0;filmLastClick=now;document.documentElement.dataset.filmClicks=String((Number(document.documentElement.dataset.filmClicks)||0)+1);
-      const source=filmAudio.createBufferSource(),filter=filmAudio.createBiquadFilter(),gain=filmAudio.createGain();
-      source.buffer=filmNoise;source.playbackRate.value=.96+Math.random()*.08;
-      filter.type='lowpass';filter.frequency.value=4400;filter.Q.value=.5;
-      gain.gain.value=.26;
-      source.connect(filter);filter.connect(gain);gain.connect(filmAudio.destination);
-      source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start();
+      playFilmTick(.26,4400);
     },{passive:true});
   };
 
@@ -995,7 +999,7 @@
   const storyIntro=document.createElement('section');
   storyIntro.className='minimax-intro';
   storyIntro.hidden=true;
-  storyIntro.innerHTML=`<h2>INTRO｜<span lang="zh">当 AI 做得更多，创作者还需要控制什么？</span><br>As AI Does More, What Should Creators Still Control?</h2>
+  storyIntro.innerHTML=`<h2>INTRO｜<span lang="zh">当 <span lang="en">AI</span> 做得更多，创作者还需要控制什么？</span><br>As AI Does More, What Should Creators Still Control?</h2>
     <div class="intro-reading"><div class="intro-prose">
     <p>Early on, we built tools for the things the model couldn’t quite get right. If a character’s pose was off, you could adjust it in the director’s workspace. If part of a generated video didn’t work, you could change it in the editor.</p>
     <p>As the model and the agent improved, a reference image and a clear description were often enough. Things that used to mean opening a tool and tweaking its settings could happen in a conversation.</p>
@@ -2139,5 +2143,5 @@ as AI takes on more of the work, what do creators still need control over?`:fram
   };
   window.addEventListener('popstate',restoreRoute);
   restoreRoute();
-  installFilmRoll(filmPhotos,filmLabels);
+  installFilmRoll(filmPhotos,filmLabels,()=>playFilmTick(.15,3200));
 })();
