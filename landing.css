@@ -274,7 +274,7 @@ body:has(.loader:not(.is-done)) > .rail{visibility:hidden}
 .intro-popover{padding:0;text-align:right}
 
 .frame-copy h2,.detail-title{font-weight:700}
-.detail-description{font-weight:500}
+.detail-description{font-weight:500;white-space:pre-line}
 
 .frame-copy h2,.frame-copy.fixed-copy h2{white-space:nowrap}
 
