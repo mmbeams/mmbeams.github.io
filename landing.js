@@ -188,10 +188,6 @@
   welcome.querySelectorAll('.welcome-content > p').forEach(p=>aboutCopy.appendChild(p.cloneNode(true)));
   aboutCopy.querySelectorAll('.welcome-site').forEach((link,index)=>bindSitePreview(link,previewSites[index]));
   aboutOverlay.appendChild(aboutCopy);document.body.appendChild(aboutOverlay);
-  const musicCredit=document.createElement('p');musicCredit.className='music-credit';
-  musicCredit.innerHTML='Music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700069" target="_blank" rel="noopener noreferrer">Bossa Antigua — Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
-  aboutOverlay.appendChild(musicCredit);
-
   const aboutNotes=document.querySelector('.personal-notes');
   aboutNotes.classList.add('about-notes');aboutOverlay.appendChild(aboutNotes);
   document.querySelector('.personal-footer .personal-caption').remove();

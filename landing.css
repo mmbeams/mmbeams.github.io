@@ -872,8 +872,6 @@ body[data-opening="text"] .layout-controls button,body[data-opening="text"] .soc
 @media(max-width:767px){.about-notes{right:24px;top:50%}}
 @media(pointer:fine){.about-notes{cursor:none}}
 
-.music-credit{position:absolute;bottom:60px;left:24px;right:24px;text-align:center;font:400 var(--subtitle-size)/1.5 Outfit,sans-serif;color:var(--ink)}
-.music-credit a{color:inherit}
 
 .personal-photo-note{position:absolute;right:calc(66.1844485% + 8px);bottom:1.6274864%;z-index:3;margin:0;width:max-content;max-width:calc(50vw - var(--a4w) * .161844485 - 24px);text-align:right;color:var(--ink);font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em;pointer-events:none}
 .personal-photo-meta{font:400 var(--subtitle-size)/1 Outfit,sans-serif;letter-spacing:-.04em}

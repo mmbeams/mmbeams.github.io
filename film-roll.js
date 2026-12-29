@@ -33,13 +33,13 @@ function installFilmRoll(photos,labels){
   let progress=0,revision=0,lift=0,liftAnimation=0;
   function paintFold(){
     const w=room.clientWidth,h=room.clientHeight;
-    const leg=Math.min(42,w*.09);
-    const cut=46+(w+h-leg-46)*progress;
+    const leg=Math.min(82,w*.18);
+    const cut=90+(w+h-leg-90)*progress;
     const x=Math.max(0,w-cut),y=Math.max(0,cut-w);
     const endY=Math.min(h,cut),endX=w-cut+endY;
     const turn=Math.max(0,Math.min(1,(progress-.78)/.22));
     const curl=turn*turn*(3-2*turn);
-    const thickness=12+(leg*.94-12)*curl+Math.min(w,h)*.13*Math.sin(Math.PI*progress)+lift*5*curl;
+    const thickness=24+(leg*.94-24)*curl+Math.min(w,h)*.13*Math.sin(Math.PI*progress)+lift*5*curl;
     room.style.clipPath=`polygon(${w-cut}px 0,100% 0,100% ${cut}px)`;
     Object.assign(fold.style,{
       left:x+'px',top:y+'px',width:Math.hypot(endX-x,endY-y)+'px',height:thickness+'px',
