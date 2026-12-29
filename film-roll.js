@@ -30,26 +30,53 @@ function installFilmRoll(photos,labels){
   const back=document.createElement('button');
   back.className='film-back';back.hidden=true;back.setAttribute('aria-label','Return to homepage');document.body.append(back);
   const fold=room.querySelector('.film-peel');
-  let progress=0,revision=0;
+  let progress=0,revision=0,lift=0,liftAnimation=0;
+  function paintFold(){
+    const w=room.clientWidth,h=room.clientHeight;
+    const leg=Math.min(42,w*.09);
+    const cut=46+(w+h-leg-46)*progress;
+    const x=Math.max(0,w-cut),y=Math.max(0,cut-w);
+    const endY=Math.min(h,cut),endX=w-cut+endY;
+    const turn=Math.max(0,Math.min(1,(progress-.78)/.22));
+    const curl=turn*turn*(3-2*turn);
+    const thickness=12+(leg*.94-12)*curl+Math.min(w,h)*.13*Math.sin(Math.PI*progress)+lift*5*curl;
+    room.style.clipPath=`polygon(${w-cut}px 0,100% 0,100% ${cut}px)`;
+    Object.assign(fold.style,{
+      left:x+'px',top:y+'px',width:Math.hypot(endX-x,endY-y)+'px',height:thickness+'px',
+      clipPath:`polygon(0 100%,${50*curl}% 0,${100-50*curl}% 0,100% 100%)`,
+      opacity:'1'
+    });
+    fold.style.setProperty('--curl',curl);
+    fold.style.opacity=String(1-.34*curl);
+  }
+  function liftTip(target){
+    cancelAnimationFrame(liftAnimation);
+    if(reduced.matches||closing||!room.open)return;
+    const from=lift,start=performance.now();
+    function step(now){
+      const t=Math.min(1,(now-start)/180);
+      lift=from+(target-from)*(1-(1-t)**3);
+      paintFold();
+      if(t<1)liftAnimation=requestAnimationFrame(step);
+    }
+    liftAnimation=requestAnimationFrame(step);
+  }
+  back.onpointerenter=()=>liftTip(1);
+  back.onpointerleave=()=>liftTip(0);
+  back.onfocus=()=>liftTip(1);
+  back.onblur=()=>liftTip(0);
   function transition(out){
     const token=++revision,start=performance.now(),from=progress,to=out?0:1;
+    cancelAnimationFrame(liftAnimation);
     back.hidden=true;
     return new Promise(resolve=>{
       function paint(now){
         if(token!==revision||!room.open){resolve(false);return}
         const t=reduced.matches?1:Math.min(1,(now-start)/(1100*Math.max(.01,Math.abs(to-from))));
         progress=from+(to-from)*t*t*(3-2*t);
-        const w=room.clientWidth,h=room.clientHeight;
-        const cut=46+(w+h-70)*progress;
-        // The crease intersects x-y=w-cut. Clip both ends to the viewport:
-        // top/right initially, bottom/left as the sheet finishes unfolding.
-        const x=Math.max(0,w-cut),y=Math.max(0,cut-w);
-        const endY=Math.min(h,cut),endX=w-cut+endY;
-        const thickness=12+Math.min(w,h)*.13*Math.sin(Math.PI*progress);
-        room.style.clipPath=`polygon(${w-cut}px 0,100% 0,100% ${cut}px)`;
-        Object.assign(fold.style,{left:(x-2)+'px',top:(y-2)+'px',width:(Math.hypot(endX-x,endY-y)+4)+'px',height:thickness+'px',opacity:'1',transform:'rotate(45deg) translateY(-100%)'});
+        paintFold();
         if(t<1)requestAnimationFrame(paint);
-        else{fold.style.opacity='0';if(!out){room.style.clipPath='';back.hidden=false}resolve(true)}
+        else{if(!out)back.hidden=false;resolve(true)}
       }
       paint(start);
     });
@@ -63,7 +90,7 @@ function installFilmRoll(photos,labels){
   };
   async function close(){if(closing)return;closing=true;const done=await transition(true);closing=false;if(!done)return;room.close();tab.setAttribute('aria-label','Open film roll');tab.focus({preventScroll:true})}
   back.onclick=close;
-  room.addEventListener('close',()=>{revision++;back.hidden=true;progress=0;room.style.clipPath=''});
+  room.addEventListener('close',()=>{revision++;cancelAnimationFrame(liftAnimation);back.hidden=true;progress=0;lift=0;room.style.clipPath=''});
   document.addEventListener('keydown',e=>{if(room.open&&e.key==='Escape')close()});
   document.querySelectorAll('.rail-button,.layout-controls button').forEach(button=>button.addEventListener('click',()=>{if(room.open){room.close();tab.setAttribute('aria-label','Open film roll')}}));
   room.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}};
@@ -72,7 +99,7 @@ function installFilmRoll(photos,labels){
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);steer(e)};
   canvas.onpointermove=steer;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});
-  window.addEventListener('resize',wake);
+  window.addEventListener('resize',()=>{if(room.open)paintFold();wake()});
 }
 
 function createFilmRenderer(canvas,photos,labels,wake){
